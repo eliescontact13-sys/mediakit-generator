@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediaKit Generator v4</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; }
+  #root { min-height: 100vh; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+<script type="text/babel">
+const { useState, useCallback, useRef, useMemo } = React;
+
+
+
+// ══════════════════════════════════════
+// V3 — MEDIAKIT GENERATOR
+// ══════════════════════════════════════
+const TH={ember:{n:"Ember",e:"🔥",bg:"#0a0a0f",bs:"#12121a",bc:"#16161f",a:"#ff4d4d",a2:"#ff8c42",g:"linear-gradient(135deg,#ff4d4d,#ff8c42)",t:"#f0f0f5",ts:"#8a8a9a",tm:"#55556a",bd:"rgba(255,255,255,0.06)",gw:"rgba(255,77,77,0.3)"},ocean:{n:"Ocean",e:"🌊",bg:"#080c14",bs:"#0d1320",bc:"#111827",a:"#3b82f6",a2:"#06b6d4",g:"linear-gradient(135deg,#3b82f6,#06b6d4)",t:"#f0f4ff",ts:"#8a9ab5",tm:"#4a5578",bd:"rgba(255,255,255,0.06)",gw:"rgba(59,130,246,0.3)"},aurora:{n:"Aurora",e:"🌌",bg:"#0a0a12",bs:"#10101c",bc:"#161625",a:"#a855f7",a2:"#ec4899",g:"linear-gradient(135deg,#a855f7,#ec4899)",t:"#f5f0ff",ts:"#9a8ab5",tm:"#5a4578",bd:"rgba(255,255,255,0.06)",gw:"rgba(168,85,247,0.3)"},mint:{n:"Mint",e:"🍀",bg:"#070f0d",bs:"#0c1a16",bc:"#12221c",a:"#10b981",a2:"#34d399",g:"linear-gradient(135deg,#10b981,#34d399)",t:"#f0fdf4",ts:"#8ab5a0",tm:"#457860",bd:"rgba(255,255,255,0.06)",gw:"rgba(16,185,129,0.3)"},solar:{n:"Solar",e:"☀️",bg:"#0f0a05",bs:"#1a120a",bc:"#221a10",a:"#f59e0b",a2:"#ef4444",g:"linear-gradient(135deg,#f59e0b,#ef4444)",t:"#fefce8",ts:"#b5a08a",tm:"#78604a",bd:"rgba(255,255,255,0.06)",gw:"rgba(245,158,11,0.3)"},ivory:{n:"Ivory",e:"🤍",bg:"#fafaf8",bs:"#f1f0ec",bc:"#fff",a:"#1a1a2e",a2:"#16213e",g:"linear-gradient(135deg,#1a1a2e,#16213e)",t:"#1a1a2e",ts:"#5a5a6e",tm:"#9a9aaa",bd:"rgba(0,0,0,0.08)",gw:"rgba(26,26,46,0.1)"}};
+const FO={modern:{n:"Modern",d:"'Poppins',sans-serif",b:"'DM Sans',sans-serif",m:"'JetBrains Mono',monospace",u:"https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"},elegant:{n:"Elegant",d:"'Playfair Display',serif",b:"'Source Sans 3',sans-serif",m:"'IBM Plex Mono',monospace",u:"https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Source+Sans+3:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"},bold:{n:"Bold",d:"'Outfit',sans-serif",b:"'Nunito',sans-serif",m:"'JetBrains Mono',monospace",u:"https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Nunito:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"},editorial:{n:"Editorial",d:"'Sora',sans-serif",b:"'Karla',sans-serif",m:"'Fira Code',monospace",u:"https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&family=Karla:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"}};
+
+const PROFS={creator:{l:"Créateur",i:"🎬",s:["hero","stats","about","accounts","showcase","audience","partners","contact"]},cm:{l:"Community Manager",i:"📱",s:["hero","stats","about","experience","accounts","showcase","skills","contact"]},dev:{l:"Dev / Designer",i:"💻",s:["hero","about","experience","showcase","skills","education","contact"]},general:{l:"Généraliste",i:"✨",s:["hero","stats","about","experience","showcase","skills","education","contact"]}};
+
+const SECS=[{id:"hero",l:"Hero",i:"👤",r:1},{id:"stats",l:"Stats",i:"📊"},{id:"about",l:"À propos",i:"💬"},{id:"experience",l:"Expériences",i:"💼"},{id:"accounts",l:"Comptes",i:"📱"},{id:"showcase",l:"Réalisations",i:"🎬"},{id:"charity",l:"Caritatif",i:"💚"},{id:"audience",l:"Audience",i:"📈"},{id:"partners",l:"Partenariats",i:"🤝"},{id:"skills",l:"Compétences",i:"🛠"},{id:"education",l:"Formation",i:"🎓"},{id:"projects",l:"Projets",i:"🚀"},{id:"contact",l:"Contact",i:"✉️"}];
+
+const mk=()=>({name:"",tagline:"",badge:"Disponible",desc:"",photo:"",stats:[{v:"",l:""},{v:"",l:""},{v:"",l:""}],about:"",facts:[{i:"📍",t:""},{i:"🎯",t:""}],exps:[{co:"",ro:"",pe:"",de:"",ta:""}],accs:{twitter:[],tiktok:[],instagram:[],youtube:[],linkedin:[]},showTitle:"Réalisations",shows:[{ti:"",me:"",pl:"",ur:""}],charity:[{na:"",da:"",hi:"",de:"",ta:""}],ages:[{l:"13-17",v:0},{l:"18-24",v:0},{l:"25-34",v:0},{l:"35-44",v:0},{l:"45+",v:0}],gender:{m:50,f:48,o:2},countries:[{n:"",f:"🇫🇷",v:0}],partners:[""],skills:[{n:"",h:false}],langs:[{n:"",l:"",f:"🇫🇷"}],edu:[{y:"",t:"",s:""}],projects:[{t:"",d:""}],links:[{p:"x",h:"",u:""}],email:""});
+
+// TEMPLATES
+const TEMPLATES = {
+  elies: {
+    name: "Template Créateur (Eliès)", theme: "ember", font: "modern", prof: "cm",
+    secs: ["hero","stats","about","experience","accounts","showcase","charity","audience","partners","skills","education","contact"],
+    data: {...mk(), name:"Eliès",tagline:"Community Manager, Créateur de contenu & Commercial",badge:"Disponible",desc:"Community manager et chargé de communication digitale, j'interviens au quotidien entre marques, créateurs et sponsors. Je gère des comptes, construis des stratégies de contenu et suis les performances.",
+      stats:[{v:"165K",l:"Abonnés X"},{v:"140M+",l:"Impressions/an"},{v:"5.08%",l:"Engagement"},{v:"870K",l:"Abonnés gérés"}],
+      about:"Community manager, assistant commercial et chargé de communication digitale, j'interviens au quotidien entre marques, créateurs et sponsors.",
+      facts:[{i:"📍",t:"Marignane, France"},{i:"🎯",t:"CM & Communication digitale"},{i:"💼",t:"NTH France"}],
+      exps:[{co:"NTH France",ro:"Community Manager",pe:"2023 → aujourd'hui",de:"Gestion de comptes créateurs, stratégie de contenu, coordination d'équipes créatives.",ta:"CM, Stratégie, TikTok, X"},{co:"Joblife Esport",ro:"Référent pôle commercial",pe:"~1 an",de:"Live Tweet, mise en avant des sponsors, reporting.",ta:"Live tweet, Sponsors, Reporting"}],
+      accs:{twitter:[{name:"JL Tomy TV",handle:"@JLTomyTV",followers:"105.4K"},{name:"Joblife Esport",handle:"@JoblifeEsport",followers:"99.1K"}],tiktok:[{name:"JL Tomy",handle:"@jltomy",followers:"400K"},{name:"Anais Marion",handle:"@anaismarion",followers:"200K"}],instagram:[],youtube:[],linkedin:[]},
+      shows:[{ti:"Anais Marion",me:"2.3M vues",pl:"TikTok",ur:""},{ti:"Loupiote",me:"100K vues",pl:"TikTok",ur:""}],
+      partners:["noblechairs","WETHENEW","RAZER","eneba"],
+      skills:[{n:"Community Management",h:true},{n:"Stratégie de contenu",h:true},{n:"Montage vidéo",h:true},{n:"Prospection B2B",h:false},{n:"CapCut",h:false},{n:"Canva",h:false}],
+      langs:[{n:"Français",l:"Natif",f:"🇫🇷"},{n:"Anglais",l:"Professionnel",f:"🇬🇧"},{n:"Espagnol",l:"Professionnel",f:"🇪🇸"}],
+      edu:[{y:"2025-2026",t:"Licence Commerce Vente & Marketing Digital",s:"GRETA / CNAM Aix"},{y:"2023-2025",t:"BTS NDRC",s:"Lycée Genevoix, Marignane"}],
+      links:[{p:"x",h:"@Elies13700",u:"https://x.com/Elies13700"}],email:"contact@elies.fr"}
+  },
+  devDesigner: {
+    name: "Template Dev / Designer", theme: "ocean", font: "editorial", prof: "dev",
+    secs: ["hero","about","experience","showcase","skills","education","contact"],
+    data: {...mk(), name:"Alex Martin",tagline:"Développeur Full-Stack & UI Designer",badge:"Freelance",desc:"Passionné par le code et le design, je crée des expériences web qui allient performance et esthétique.",
+      stats:[{v:"50+",l:"Projets livrés"},{v:"4 ans",l:"Expérience"},{v:"100%",l:"Satisfaction"}],
+      about:"Développeur full-stack spécialisé React/Node.js avec un fort attrait pour le design UI/UX. J'accompagne startups et agences dans la création de produits digitaux.",
+      exps:[{co:"Freelance",ro:"Dev Full-Stack",pe:"2022 → aujourd'hui",de:"Applications web React, API Node.js, intégrations e-commerce.",ta:"React, Node, TypeScript, Figma"}],
+      skills:[{n:"React / Next.js",h:true},{n:"TypeScript",h:true},{n:"Node.js",h:true},{n:"Figma",h:false},{n:"Tailwind CSS",h:false},{n:"PostgreSQL",h:false}],
+      edu:[{y:"2020-2022",t:"Master Informatique",s:"Université Paris-Saclay"}],
+      links:[{p:"github",h:"@alexmartin",u:""},{p:"linkedin",h:"Alex Martin",u:""}],email:"alex@martin.dev"}
+  },
+  influencer: {
+    name: "Template Influenceur", theme: "aurora", font: "bold", prof: "creator",
+    secs: ["hero","stats","about","accounts","showcase","audience","partners","contact"],
+    data: {...mk(), name:"Luna Rose",tagline:"Lifestyle & Beauté · Créatrice de contenu",badge:"Ouverte aux collabs",desc:"Créatrice passionnée, je partage mon quotidien, mes coups de coeur beauté et mode avec ma communauté.",
+      stats:[{v:"320K",l:"Instagram"},{v:"150K",l:"TikTok"},{v:"8.2%",l:"Engagement"},{v:"45M",l:"Impressions/an"}],
+      accs:{twitter:[],tiktok:[{name:"Luna Rose",handle:"@lunarose",followers:"150K"}],instagram:[{name:"Luna Rose",handle:"@lunarose.off",followers:"320K"}],youtube:[{name:"Luna Rose",handle:"@LunaRoseVlog",followers:"28K"}],linkedin:[]},
+      shows:[{ti:"Routine skincare",me:"1.2M vues",pl:"TikTok",ur:""},{ti:"Get Ready With Me",me:"800K vues",pl:"Instagram Reels",ur:""}],
+      partners:["Sephora","Dior","L'Oréal","ASOS","NA-KD"],
+      links:[{p:"instagram",h:"@lunarose.off",u:""},{p:"tiktok",h:"@lunarose",u:""}],email:"collab@lunarose.fr"}
+  }
+};
+
+// AI helper
+const aiCall=async(msgs)=>{
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:4000,messages:msgs})
+    });
+    if(!r.ok){const e=await r.text();console.error("API error:",r.status,e);return null;}
+    const d=await r.json();
+    return d.content?.[0]?.text||null;
+  }catch(e){console.error("Fetch error:",e);return null;}
+};
+
+const extractJSON=(text)=>{
+  if(!text)return null;
+  // Try direct parse
+  try{return JSON.parse(text)}catch{}
+  // Remove markdown fences
+  const c=text.replace(/```(?:json)?\s*/g,"").replace(/```\s*/g,"").trim();
+  try{return JSON.parse(c)}catch{}
+  // Find JSON in text
+  const m=text.match(/\{[\s\S]*\}/);
+  if(m)try{return JSON.parse(m[0])}catch{}
+  return null;
+};
+
+const STEPS=[{id:"start",l:"Démarrer",i:"🚀"},{id:"theme",l:"Thème",i:"🎨"},{id:"sections",l:"Sections",i:"📐"},{id:"content",l:"Contenu",i:"✍️"},{id:"preview",l:"Aperçu",i:"👁"}];
+
+// ══════════════════════════════
+function App(){
+  const[view,setView]=useState("landing"); // "landing" | "builder"
+  const[step,setStep]=useState(0);
+  const[prof,setProf]=useState(null);
+  const[theme,setTheme]=useState("ember");
+  const[font,setFont]=useState("modern");
+  const[secs,setSecs]=useState([]);
+  const[d,setD]=useState(mk());
+  const[cs,setCs]=useState(0);
+  const[ld,setLd]=useState(false);
+  const[lm,setLm]=useState("");
+  const[cvQ,setCvQ]=useState(null);
+  const[cvA,setCvA]=useState({});
+  const[cvMode,setCvMode]=useState(false);
+  const[err,setErr]=useState("");
+  const fr=useRef(null);
+  const[di,setDi]=useState(null);
+  const[canvaUrl,setCanvaUrl]=useState(null);
+  const[canvaThumb,setCanvaThumb]=useState(null);
+  const[canvaLd,setCanvaLd]=useState(false);
+  const[canvaErr,setCanvaErr]=useState("");
+  const[canvaType,setCanvaType]=useState("poster");
+
+  const T=TH[theme],F=FO[font],ac=T.a;
+  const up=useCallback((k,v)=>setD(p=>({...p,[k]:v})),[]);
+  const un=useCallback((k,i,f,v)=>setD(p=>{const a=[...p[k]];a[i]={...a[i],[f]:v};return{...p,[k]:a}}),[]);
+  const ai=useCallback((k,t)=>setD(p=>({...p,[k]:[...p[k],t]})),[]);
+  const ri=useCallback((k,i)=>setD(p=>({...p,[k]:p[k].filter((_,j)=>j!==i)})),[]);
+  const mv=useCallback((f,dir)=>setSecs(p=>{const a=[...p],to=f+dir;if(to<0||to>=a.length||f===0||to===0)return p;[a[f],a[to]]=[a[to],a[f]];return a}),[]);
+  const tg=useCallback(id=>setSecs(p=>p.includes(id)?p.filter(s=>s!==id):[...p,id]),[]);
+
+  // ── CV IMPORT (ROBUST) ──
+  const handleCV=useCallback(async(e)=>{
+    const file=e.target.files?.[0];
+    if(!file)return;
+    setErr("");setLd(true);setLm("Lecture du PDF...");
+    let b64;
+    try{
+      b64=await new Promise((ok,fail)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(",")[1]);r.onerror=fail;r.readAsDataURL(file)});
+    }catch{setErr("Impossible de lire le fichier.");setLd(false);return;}
+
+    setLm("L'IA analyse ton CV... (10-20s)");
+    const txt=await aiCall([{role:"user",content:[
+      {type:"document",source:{type:"base64",media_type:"application/pdf",data:b64}},
+      {type:"text",text:`Analyse ce CV et extrais toutes les informations. Réponds avec un JSON valide UNIQUEMENT (pas de texte avant/après, pas de backticks markdown).
+
+Structure EXACTE requise:
+{"name":"Prénom Nom","tagline":"Tagline courte max 60 car","desc":"Bio 2-3 phrases","badge":"Disponible","about":"Texte à propos 3-4 phrases","exps":[{"co":"Entreprise","ro":"Rôle","pe":"Période","de":"Description","ta":"tag1, tag2"}],"edu":[{"y":"2024","t":"Diplôme","s":"École"}],"skills":[{"n":"Skill","h":true}],"langs":[{"n":"Français","l":"Natif","f":"🇫🇷"}],"theme":"ember","prof":"general","questions":[{"id":"q1","q":"Question?","ph":"placeholder"}]}`}
+    ]}]);
+
+    if(!txt){setErr("L'API n'a pas répondu. Vérifie ta connexion et réessaie.");setLd(false);return;}
+
+    const parsed=extractJSON(txt);
+    if(!parsed){setErr("L'IA a répondu mais le format n'est pas valide. Réessaie ou remplis manuellement.");setLd(false);console.log("Raw response:",txt);return;}
+
+    setLm("Remplissage automatique...");
+    const nd={...mk()};
+    if(parsed.name)nd.name=parsed.name;
+    if(parsed.tagline)nd.tagline=parsed.tagline;
+    if(parsed.desc)nd.desc=parsed.desc;
+    if(parsed.badge)nd.badge=parsed.badge;
+    if(parsed.about)nd.about=parsed.about;
+    if(parsed.exps?.length)nd.exps=parsed.exps.map(x=>({co:x.co||x.company||"",ro:x.ro||x.role||"",pe:x.pe||x.period||"",de:x.de||x.desc||"",ta:x.ta||x.tags||""}));
+    if(parsed.edu?.length)nd.edu=parsed.edu.map(x=>({y:x.y||x.year||"",t:x.t||x.title||"",s:x.s||x.school||""}));
+    if(parsed.skills?.length)nd.skills=parsed.skills.map(x=>({n:x.n||x.name||"",h:!!(x.h||x.hl)}));
+    if(parsed.langs?.length)nd.langs=parsed.langs.map(x=>({n:x.n||x.name||"",l:x.l||x.level||"",f:x.f||x.flag||"🏳️"}));
+    setD(nd);
+
+    const th=parsed.theme||parsed.suggestedTheme;
+    if(th&&TH[th])setTheme(th);
+    const pr=parsed.prof||parsed.suggestedProfile;
+    if(pr&&PROFS[pr]){setProf(pr);setSecs(PROFS[pr].s);}else{setProf("general");setSecs(PROFS.general.s);}
+
+    if(parsed.questions?.length){
+      setCvQ(parsed.questions);setCvMode(true);
+    }else setStep(1);
+    setView("builder");
+    setLd(false);
+  },[]);
+
+  const submitCvA=useCallback(async()=>{
+    setLd(true);setLm("L'IA complète ton profil...");
+    const txt=await aiCall([{role:"user",content:`Infos CV: Nom=${d.name}, Tagline=${d.tagline}
+Réponses complémentaires:
+${(cvQ||[]).map(q=>`Q: ${q.q||q.text}\nR: ${cvA[q.id]||"(vide)"}`).join("\n")}
+
+Génère un JSON avec les champs supplémentaires:
+{"stats":[{"v":"165K","l":"Abonnés"}],"accs":{"twitter":[{"name":"X","handle":"@x","followers":"100K"}],"tiktok":[],"instagram":[],"youtube":[],"linkedin":[]},"partners":["Marque"],"links":[{"p":"x","h":"@handle","u":""}],"email":"email@x.com","extraSecs":["accounts","partners"]}
+Réponds UNIQUEMENT avec le JSON.`}]);
+
+    const p=extractJSON(txt);
+    if(p){
+      setD(prev=>{
+        const n={...prev};
+        if(p.stats?.length)n.stats=p.stats.map(s=>({v:s.v||"",l:s.l||""}));
+        if(p.accs){const a={...n.accs};Object.entries(p.accs).forEach(([k,v])=>{if(Array.isArray(v)&&v.length)a[k]=v.map(x=>({name:x.name||"",handle:x.handle||"",followers:x.followers||""}))});n.accs=a;}
+        if(p.partners?.length)n.partners=p.partners;
+        if(p.links?.length)n.links=p.links.map(c=>({p:c.p||"x",h:c.h||"",u:c.u||""}));
+        if(p.email)n.email=p.email;
+        return n;
+      });
+      if(p.extraSecs)setSecs(prev=>{const ns=[...prev];p.extraSecs.forEach(s=>{if(!ns.includes(s))ns.push(s)});return ns;});
+    }
+    setCvMode(false);setCvQ(null);setLd(false);setStep(1);setView("builder");
+  },[d,cvQ,cvA]);
+
+  const genAI=useCallback(async(field,prompt)=>{
+    setLd(true);setLm("L'IA réfléchit...");
+    const r=await aiCall([{role:"user",content:prompt}]);
+    if(r)up(field,r.replace(/^["']+|["']+$/g,"").trim());
+    setLd(false);
+  },[up]);
+
+  // ── Load template ──
+  const loadTemplate=useCallback((key)=>{
+    const t=TEMPLATES[key];if(!t)return;
+    setD(t.data);setTheme(t.theme);setFont(t.font);setProf(t.prof);setSecs(t.secs);setStep(1);
+  },[]);
+
+  // STYLES
+  const S=useMemo(()=>({
+    inp:{width:"100%",padding:"10px 14px",background:T.bs,border:`1px solid ${T.bd}`,borderRadius:10,color:T.t,fontFamily:F.b,fontSize:13,outline:"none"},
+    ta:{width:"100%",padding:"10px 14px",background:T.bs,border:`1px solid ${T.bd}`,borderRadius:10,color:T.t,fontFamily:F.b,fontSize:13,outline:"none",minHeight:80,resize:"vertical"},
+    lb:{display:"block",fontSize:12,fontWeight:600,color:T.ts,marginBottom:5,fontFamily:F.d},
+    cd:{background:T.bc,border:`1px solid ${T.bd}`,borderRadius:14,padding:18,marginBottom:10},
+    b1:{background:T.g,color:"#fff",border:"none",padding:"10px 20px",borderRadius:10,fontFamily:F.b,fontWeight:600,fontSize:13,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6},
+    b2:{background:"transparent",color:T.t,border:`1px solid ${T.bd}`,padding:"10px 20px",borderRadius:10,fontFamily:F.b,fontWeight:500,fontSize:13,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:6},
+    bs:{background:`${ac}12`,color:ac,border:`1px solid ${ac}28`,padding:"5px 12px",borderRadius:7,fontFamily:F.b,fontWeight:500,fontSize:11,cursor:"pointer",display:"inline-flex",alignItems:"center",gap:4},
+    mn:{fontFamily:F.m,fontSize:11,color:ac,textTransform:"uppercase",letterSpacing:"0.12em"},
+    h2:{fontFamily:F.d,fontWeight:700,fontSize:20,marginBottom:4},
+    su:{fontSize:13,color:T.tm,marginBottom:20},
+    tg:{padding:"3px 10px",borderRadius:50,fontSize:10,fontWeight:500,border:`1px solid ${ac}25`,background:`${ac}10`,color:ac},
+  }),[T,F,ac]);
+
+  const Tr=({onClick})=><button onClick={onClick} style={{background:"none",border:"none",color:T.tm,cursor:"pointer",padding:3,display:"flex"}}><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><polyline points="3 6 5 6 21 6"/><path d="m19 6-.867 12.142A2 2 0 0116.138 20H7.862a2 2 0 01-1.995-1.858L5 6m5 0V4a1 1 0 011-1h2a1 1 0 011 1v2"/></svg></button>;
+  const Ab=({dir,on,dis})=><button onClick={on} disabled={dis} style={{width:24,height:24,borderRadius:5,border:`1px solid ${T.bd}`,background:dis?"transparent":`${ac}15`,color:dis?T.tm:ac,cursor:dis?"default":"pointer",display:"flex",alignItems:"center",justifyContent:"center",opacity:dis?.3:1}}><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points={dir==="up"?"18 15 12 9 6 15":"6 9 12 15 18 9"}/></svg></button>;
+
+  // ══ STEP 0: START ══
+  const R0=()=>(
+    <div>
+      <p style={S.mn}>// Démarrer</p>
+      <h2 style={S.h2}>Crée ton Mediakit</h2>
+      <p style={S.su}>Importe ton CV, choisis un template, ou pars de zéro.</p>
+
+      {err&&<div style={{...S.cd,borderColor:"#ef4444",background:"#ef444415",color:"#fca5a5",marginBottom:16,fontSize:13}}>{err}<button onClick={()=>setErr("")} style={{float:"right",background:"none",border:"none",color:"#fca5a5",cursor:"pointer"}}>✕</button></div>}
+
+      {/* CV UPLOAD */}
+      <div style={{...S.cd,borderStyle:"dashed",borderColor:`${ac}40`,background:`${ac}06`,textAlign:"center",padding:28,cursor:"pointer",marginBottom:20}} onClick={()=>fr.current?.click()}>
+        <input ref={fr} type="file" accept=".pdf" style={{display:"none"}} onChange={handleCV}/>
+        <div style={{color:ac,marginBottom:6}}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div style={{fontFamily:F.d,fontWeight:700,fontSize:14}}>Importer un CV (PDF)</div>
+        <div style={{fontSize:11,color:T.tm,marginTop:4}}>L'IA extrait tout et pose des questions complémentaires</div>
+      </div>
+
+      {/* TEMPLATES */}
+      <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:16}}>
+        <div style={{flex:1,height:1,background:T.bd}}/><span style={{fontSize:10,color:T.tm,fontFamily:F.m}}>TEMPLATES PRÉ-REMPLIS</span><div style={{flex:1,height:1,background:T.bd}}/>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:24}}>
+        {Object.entries(TEMPLATES).map(([k,t])=>(
+          <div key={k} onClick={()=>loadTemplate(k)} style={{...S.cd,cursor:"pointer",textAlign:"center",padding:20,transition:"all 0.2s",marginBottom:0}}>
+            <div style={{fontSize:24,marginBottom:6}}>{TH[t.theme].e}</div>
+            <div style={{fontFamily:F.d,fontWeight:600,fontSize:12}}>{t.name.replace("Template ","")}</div>
+            <div style={{fontSize:10,color:T.tm,marginTop:4}}>{t.secs.length} sections</div>
+          </div>
+        ))}
+      </div>
+
+      {/* PROFILES */}
+      <div style={{display:"flex",alignItems:"center",gap:14,marginBottom:16}}>
+        <div style={{flex:1,height:1,background:T.bd}}/><span style={{fontSize:10,color:T.tm,fontFamily:F.m}}>OU PROFIL VIERGE</span><div style={{flex:1,height:1,background:T.bd}}/>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+        {Object.entries(PROFS).map(([k,p])=>(
+          <div key={k} onClick={()=>{setProf(k);setSecs(p.s)}} style={{...S.cd,cursor:"pointer",textAlign:"center",padding:22,marginBottom:0,borderColor:prof===k?ac:T.bd,boxShadow:prof===k?`0 0 25px ${T.gw}`:"none",transition:"all 0.3s"}}>
+            <div style={{fontSize:28,marginBottom:6}}>{p.i}</div>
+            <div style={{fontFamily:F.d,fontWeight:700,fontSize:14}}>{p.l}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  // ══ CV QUESTIONS ══
+  const RQ=()=>(
+    <div>
+      <p style={S.mn}>// Questions complémentaires</p>
+      <h2 style={S.h2}>L'IA a analysé ton CV ✅</h2>
+      <div style={{...S.cd,borderColor:`${ac}30`,background:`${ac}06`,marginBottom:16,padding:14,display:"flex",alignItems:"center",gap:10}}>
+        <span style={{fontSize:18}}>📄</span>
+        <div><div style={{fontFamily:F.d,fontWeight:600,fontSize:13}}>{d.name}</div><div style={{fontSize:11,color:T.tm}}>{d.exps.filter(e=>e.co).length} exp · {d.skills.filter(s=>s.n).length} skills</div></div>
+      </div>
+      <p style={S.su}>Réponds à ces questions pour compléter les infos manquantes du CV.</p>
+      {(cvQ||[]).map(q=>(
+        <div key={q.id} style={{marginBottom:14}}>
+          <label style={S.lb}>{q.q||q.text}</label>
+          <textarea style={S.ta} placeholder={q.ph||q.placeholder||"..."} value={cvA[q.id]||""} onChange={e=>setCvA(p=>({...p,[q.id]:e.target.value}))}/>
+        </div>
+      ))}
+      <div style={{display:"flex",gap:8,marginTop:16}}>
+        <button onClick={submitCvA} style={S.b1}>✨ Compléter avec l'IA</button>
+        <button onClick={()=>{setCvMode(false);setStep(1)}} style={S.b2}>Passer →</button>
+      </div>
+    </div>
+  );
+
+  // ══ STEP 1: THEME ══
+  const R1=()=>(
+    <div>
+      <p style={S.mn}>// Thème</p>
+      <h2 style={S.h2}>Choisis ton style</h2>
+      <p style={S.su}>Couleurs et typographie de ton mediakit.</p>
+      <div style={{display:"grid",gridTemplateColumns:"repeat(3,1fr)",gap:8,marginBottom:24}}>
+        {Object.entries(TH).map(([k,t])=>(
+          <div key={k} onClick={()=>setTheme(k)} style={{...S.cd,cursor:"pointer",padding:14,marginBottom:0,borderColor:theme===k?t.a:T.bd,boxShadow:theme===k?`0 0 20px ${t.gw}`:"none"}}>
+            <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:8}}><span style={{fontSize:16}}>{t.e}</span><span style={{fontFamily:F.d,fontWeight:700,fontSize:12}}>{t.n}</span></div>
+            <div style={{display:"flex",gap:4}}>{[t.bg,t.a,t.a2,t.bc].map((c,i)=><div key={i} style={{width:18,height:18,borderRadius:4,background:c,border:`1px solid ${t.bd}`}}/>)}</div>
+          </div>
+        ))}
+      </div>
+      <div style={{fontSize:12,fontWeight:600,color:T.ts,fontFamily:F.d,marginBottom:10}}>Typo</div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+        {Object.entries(FO).map(([k,f])=>(
+          <div key={k} onClick={()=>setFont(k)} style={{...S.cd,cursor:"pointer",padding:14,marginBottom:0,borderColor:font===k?ac:T.bd}}>
+            <div style={{fontFamily:f.d,fontWeight:800,fontSize:20}}>Aa</div>
+            <div style={{fontFamily:f.d,fontWeight:600,fontSize:12}}>{f.n}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  // ══ STEP 2: SECTIONS ══
+  const R2=()=>{
+    const act=secs,inact=SECS.filter(s=>!act.includes(s.id));
+    return(<div>
+      <p style={S.mn}>// Sections</p>
+      <h2 style={S.h2}>Organise tes sections</h2>
+      <p style={S.su}>Flèches ↑↓ pour réordonner, × pour retirer.</p>
+      <div style={{fontSize:11,fontWeight:600,color:T.ts,marginBottom:6}}>Actives ({act.length})</div>
+      <div style={{display:"flex",flexDirection:"column",gap:5,marginBottom:20}}>
+        {act.map((sid,idx)=>{const m=SECS.find(s=>s.id===sid);if(!m)return null;return(
+          <div key={sid} draggable={!m.r} onDragStart={()=>setDi(idx)} onDragOver={e=>e.preventDefault()} onDrop={()=>{if(di!==null&&di!==idx){setSecs(p=>{const a=[...p];const[it]=a.splice(di,1);a.splice(idx,0,it);return a});setDi(null)}}} onDragEnd={()=>setDi(null)}
+            style={{...S.cd,marginBottom:0,padding:"10px 14px",display:"flex",alignItems:"center",gap:8,borderColor:`${ac}20`,background:`${ac}04`,opacity:di===idx?.4:1}}>
+            {!m.r&&<span style={{cursor:"grab",opacity:.4,display:"flex"}}><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/></svg></span>}
+            <span style={{fontSize:16}}>{m.i}</span>
+            <span style={{fontFamily:F.d,fontWeight:600,fontSize:12,flex:1}}>{m.l}</span>
+            {m.r?<span style={{...S.tg,fontSize:9}}>Requis</span>:<>
+              <div style={{display:"flex",gap:2}}><Ab dir="up" on={()=>mv(idx,-1)} dis={idx<=1}/><Ab dir="down" on={()=>mv(idx,1)} dis={idx===act.length-1}/></div>
+              <Tr onClick={()=>tg(sid)}/>
+            </>}
+          </div>
+        )})}
+      </div>
+      {inact.length>0&&<><div style={{fontSize:11,fontWeight:600,color:T.tm,marginBottom:6}}>Disponibles</div>
+      <div style={{display:"flex",flexDirection:"column",gap:5}}>
+        {inact.map(m=>(
+          <div key={m.id} onClick={()=>tg(m.id)} style={{...S.cd,marginBottom:0,padding:"10px 14px",display:"flex",alignItems:"center",gap:8,opacity:.45,cursor:"pointer"}}>
+            <span style={{fontSize:16}}>{m.i}</span>
+            <span style={{fontFamily:F.d,fontWeight:500,fontSize:12,flex:1}}>{m.l}</span>
+            <span style={{...S.bs,fontSize:10}}>+ Ajouter</span>
+          </div>
+        ))}
+      </div></>}
+    </div>);
+  };
+
+  // ══ STEP 3: CONTENT FORMS ══
+  const FM={
+    hero:()=>(<div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
+        <div><label style={S.lb}>Nom *</label><input style={S.inp} placeholder="Eliès" value={d.name} onChange={e=>up("name",e.target.value)}/></div>
+        <div><label style={S.lb}>Badge</label><input style={S.inp} placeholder="Disponible" value={d.badge} onChange={e=>up("badge",e.target.value)}/></div>
+      </div>
+      <div style={{marginBottom:10}}><label style={S.lb}>Tagline <button onClick={()=>genAI("tagline",`Tagline pro courte (max 60 car) pour ${d.name||"un créateur"}. Profil: ${prof?PROFS[prof].l:"Général"}. UNIQUEMENT la tagline, sans guillemets.`)} style={{...S.bs,marginLeft:6,verticalAlign:"middle"}}>✨ IA</button></label><input style={S.inp} value={d.tagline} onChange={e=>up("tagline",e.target.value)}/></div>
+      <div style={{marginBottom:10}}><label style={S.lb}>Description <button onClick={()=>genAI("desc",`Bio pro 2-3 phrases (max 200 car) pour ${d.name}. Tagline: ${d.tagline}. UNIQUEMENT le texte.`)} style={{...S.bs,marginLeft:6,verticalAlign:"middle"}}>✨ IA</button></label><textarea style={S.ta} value={d.desc} onChange={e=>up("desc",e.target.value)}/></div>
+      <div><label style={S.lb}>Photo (URL)</label><input style={S.inp} placeholder="https://..." value={d.photo} onChange={e=>up("photo",e.target.value)}/></div>
+    </div>),
+    stats:()=>(<div><p style={{fontSize:11,color:T.tm,marginBottom:10}}>Jusqu'à 6 stats.</p>
+      {d.stats.map((s,i)=>(<div key={i} style={{display:"grid",gridTemplateColumns:"110px 1fr 24px",gap:6,marginBottom:6,alignItems:"center"}}><input style={S.inp} placeholder="165K" value={s.v} onChange={e=>un("stats",i,"v",e.target.value)}/><input style={S.inp} placeholder="Abonnés X" value={s.l} onChange={e=>un("stats",i,"l",e.target.value)}/>{d.stats.length>1&&<Tr onClick={()=>ri("stats",i)}/>}</div>))}
+      {d.stats.length<6&&<button onClick={()=>ai("stats",{v:"",l:""})} style={S.bs}>+ Ajouter</button>}
+    </div>),
+    about:()=>(<div>
+      <div style={{marginBottom:10}}><label style={S.lb}>Texte à propos</label><textarea style={{...S.ta,minHeight:120}} value={d.about} onChange={e=>up("about",e.target.value)}/></div>
+      <label style={S.lb}>Faits rapides</label>
+      {d.facts.map((f,i)=>(<div key={i} style={{display:"grid",gridTemplateColumns:"45px 1fr 24px",gap:6,marginBottom:5,alignItems:"center"}}><input style={S.inp} value={f.i} onChange={e=>un("facts",i,"i",e.target.value)}/><input style={S.inp} placeholder="Marseille" value={f.t} onChange={e=>un("facts",i,"t",e.target.value)}/>{d.facts.length>1&&<Tr onClick={()=>ri("facts",i)}/>}</div>))}
+      <button onClick={()=>ai("facts",{i:"✨",t:""})} style={S.bs}>+</button>
+    </div>),
+    experience:()=>(<div>
+      {d.exps.map((x,i)=>(<div key={i} style={{...S.cd,position:"relative"}}>{d.exps.length>1&&<div style={{position:"absolute",top:8,right:8}}><Tr onClick={()=>ri("exps",i)}/></div>}
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}}><div><label style={S.lb}>Entreprise</label><input style={S.inp} value={x.co} onChange={e=>un("exps",i,"co",e.target.value)}/></div><div><label style={S.lb}>Rôle</label><input style={S.inp} value={x.ro} onChange={e=>un("exps",i,"ro",e.target.value)}/></div></div>
+        <div style={{marginBottom:8}}><label style={S.lb}>Période</label><input style={S.inp} value={x.pe} onChange={e=>un("exps",i,"pe",e.target.value)}/></div>
+        <div style={{marginBottom:8}}><label style={S.lb}>Description</label><textarea style={S.ta} value={x.de} onChange={e=>un("exps",i,"de",e.target.value)}/></div>
+        <div><label style={S.lb}>Tags (virgule)</label><input style={S.inp} value={x.ta} onChange={e=>un("exps",i,"ta",e.target.value)}/></div>
+      </div>))}
+      <button onClick={()=>ai("exps",{co:"",ro:"",pe:"",de:"",ta:""})} style={S.bs}>+ Expérience</button>
+    </div>),
+    accounts:()=>{const pl=[{k:"twitter",l:"𝕏 Twitter"},{k:"tiktok",l:"♪ TikTok"},{k:"instagram",l:"📸 Insta"},{k:"youtube",l:"▶ YouTube"},{k:"linkedin",l:"in LinkedIn"}];return(<div>{pl.map(p=>(<div key={p.k} style={{marginBottom:16}}>
+      <div style={{fontFamily:F.d,fontWeight:600,fontSize:12,marginBottom:6}}>{p.l}</div>
+      {(d.accs[p.k]||[]).map((a,i)=>(<div key={i} style={{display:"grid",gridTemplateColumns:"1fr 1fr 70px 24px",gap:5,marginBottom:5,alignItems:"center"}}><input style={S.inp} placeholder="Nom" value={a.name} onChange={e=>{const ar=[...d.accs[p.k]];ar[i]={...ar[i],name:e.target.value};up("accs",{...d.accs,[p.k]:ar})}}/><input style={S.inp} placeholder="@" value={a.handle} onChange={e=>{const ar=[...d.accs[p.k]];ar[i]={...ar[i],handle:e.target.value};up("accs",{...d.accs,[p.k]:ar})}}/><input style={S.inp} placeholder="100K" value={a.followers} onChange={e=>{const ar=[...d.accs[p.k]];ar[i]={...ar[i],followers:e.target.value};up("accs",{...d.accs,[p.k]:ar})}}/><Tr onClick={()=>up("accs",{...d.accs,[p.k]:d.accs[p.k].filter((_,j)=>j!==i)})}/></div>))}
+      <button onClick={()=>up("accs",{...d.accs,[p.k]:[...(d.accs[p.k]||[]),{name:"",handle:"",followers:""}]})} style={S.bs}>+</button>
+    </div>))}</div>)},
+    showcase:()=>(<div>
+      <div style={{marginBottom:12}}><label style={S.lb}>Titre section</label><input style={S.inp} value={d.showTitle} onChange={e=>up("showTitle",e.target.value)}/></div>
+      {d.shows.map((x,i)=>(<div key={i} style={{...S.cd,position:"relative"}}>{d.shows.length>1&&<div style={{position:"absolute",top:8,right:8}}><Tr onClick={()=>ri("shows",i)}/></div>}
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:6}}><div><label style={S.lb}>Titre</label><input style={S.inp} value={x.ti} onChange={e=>un("shows",i,"ti",e.target.value)}/></div><div><label style={S.lb}>Métrique</label><input style={S.inp} placeholder="2.3M vues" value={x.me} onChange={e=>un("shows",i,"me",e.target.value)}/></div></div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}><div><label style={S.lb}>Plateforme</label><input style={S.inp} value={x.pl} onChange={e=>un("shows",i,"pl",e.target.value)}/></div><div><label style={S.lb}>URL</label><input style={S.inp} value={x.ur} onChange={e=>un("shows",i,"ur",e.target.value)}/></div></div>
+      </div>))}
+      <button onClick={()=>ai("shows",{ti:"",me:"",pl:"",ur:""})} style={S.bs}>+</button>
+    </div>),
+    charity:()=>(<div>{d.charity.map((x,i)=>(<div key={i} style={{...S.cd,position:"relative"}}>{d.charity.length>1&&<div style={{position:"absolute",top:8,right:8}}><Tr onClick={()=>ri("charity",i)}/></div>}
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:6}}><div><label style={S.lb}>Nom</label><input style={S.inp} value={x.na} onChange={e=>un("charity",i,"na",e.target.value)}/></div><div><label style={S.lb}>Date</label><input style={S.inp} value={x.da} onChange={e=>un("charity",i,"da",e.target.value)}/></div></div>
+      <div style={{marginBottom:6}}><label style={S.lb}>Chiffre clé</label><input style={S.inp} value={x.hi} onChange={e=>un("charity",i,"hi",e.target.value)}/></div>
+      <div style={{marginBottom:6}}><label style={S.lb}>Description</label><textarea style={S.ta} value={x.de} onChange={e=>un("charity",i,"de",e.target.value)}/></div>
+      <div><label style={S.lb}>Tags</label><input style={S.inp} value={x.ta} onChange={e=>un("charity",i,"ta",e.target.value)}/></div>
+    </div>))}<button onClick={()=>ai("charity",{na:"",da:"",hi:"",de:"",ta:""})} style={S.bs}>+</button></div>),
+    audience:()=>(<div>
+      <div style={{fontSize:12,fontWeight:600,color:T.ts,marginBottom:8}}>Âge</div>
+      {d.ages.map((a,i)=>(<div key={i} style={{display:"grid",gridTemplateColumns:"50px 1fr 35px",gap:6,marginBottom:4,alignItems:"center"}}><span style={{fontSize:11,color:T.ts}}>{a.l}</span><input type="range" min="0" max="100" value={a.v} onChange={e=>un("ages",i,"v",+e.target.value)} style={{width:"100%",accentColor:ac}}/><span style={{fontFamily:F.m,fontSize:10,color:T.tm}}>{a.v}%</span></div>))}
+      <div style={{fontSize:12,fontWeight:600,color:T.ts,marginBottom:8,marginTop:16}}>Genre %</div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:6,marginBottom:16}}><div><label style={S.lb}>H</label><input type="number" style={S.inp} value={d.gender.m} onChange={e=>up("gender",{...d.gender,m:+e.target.value||0})}/></div><div><label style={S.lb}>F</label><input type="number" style={S.inp} value={d.gender.f} onChange={e=>up("gender",{...d.gender,f:+e.target.value||0})}/></div><div><label style={S.lb}>?</label><input type="number" style={S.inp} value={d.gender.o} onChange={e=>up("gender",{...d.gender,o:+e.target.value||0})}/></div></div>
+      <div style={{fontSize:12,fontWeight:600,color:T.ts,marginBottom:8}}>Pays</div>
+      {d.countries.map((c,i)=>(<div key={i} style={{display:"grid",gridTemplateColumns:"40px 1fr 50px 24px",gap:5,marginBottom:5,alignItems:"center"}}><input style={S.inp} value={c.f} onChange={e=>un("countries",i,"f",e.target.value)}/><input style={S.inp} placeholder="France" value={c.n} onChange={e=>un("countries",i,"n",e.target.value)}/><input type="number" style={S.inp} value={c.v} onChange={e=>un("countries",i,"v",+e.target.value||0)}/><Tr onClick={()=>ri("countries",i)}/></div>))}
+      <button onClick={()=>ai("countries",{n:"",f:"🏳️",v:0})} style={S.bs}>+</button>
+    </div>),
+    partners:()=>(<div>{d.partners.map((p,i)=>(<div key={i} style={{display:"flex",gap:6,marginBottom:5,alignItems:"center"}}><input style={{...S.inp,flex:1}} placeholder="Marque" value={p} onChange={e=>{const a=[...d.partners];a[i]=e.target.value;up("partners",a)}}/>{d.partners.length>1&&<Tr onClick={()=>up("partners",d.partners.filter((_,j)=>j!==i))}/>}</div>))}<button onClick={()=>up("partners",[...d.partners,""])} style={S.bs}>+</button></div>),
+    skills:()=>(<div>
+      <label style={S.lb}>Compétences</label>
+      {d.skills.map((s,i)=>(<div key={i} style={{display:"flex",gap:5,marginBottom:5,alignItems:"center"}}><input style={{...S.inp,flex:1}} value={s.n} onChange={e=>un("skills",i,"n",e.target.value)}/><label style={{fontSize:10,display:"flex",alignItems:"center",gap:2}}><input type="checkbox" checked={s.h} onChange={e=>un("skills",i,"h",e.target.checked)} style={{accentColor:ac}}/>⭐</label><Tr onClick={()=>ri("skills",i)}/></div>))}
+      <button onClick={()=>ai("skills",{n:"",h:false})} style={{...S.bs,marginBottom:16}}>+</button>
+      <label style={S.lb}>Langues</label>
+      {d.langs.map((l,i)=>(<div key={i} style={{display:"grid",gridTemplateColumns:"40px 1fr 1fr 24px",gap:5,marginBottom:5,alignItems:"center"}}><input style={S.inp} value={l.f} onChange={e=>un("langs",i,"f",e.target.value)}/><input style={S.inp} placeholder="Français" value={l.n} onChange={e=>un("langs",i,"n",e.target.value)}/><input style={S.inp} placeholder="Natif" value={l.l} onChange={e=>un("langs",i,"l",e.target.value)}/><Tr onClick={()=>ri("langs",i)}/></div>))}
+      <button onClick={()=>ai("langs",{n:"",l:"",f:"🏳️"})} style={S.bs}>+</button>
+    </div>),
+    education:()=>(<div>{d.edu.map((e,i)=>(<div key={i} style={{display:"grid",gridTemplateColumns:"90px 1fr 1fr 24px",gap:5,marginBottom:6,alignItems:"center"}}><input style={S.inp} placeholder="2024" value={e.y} onChange={ev=>un("edu",i,"y",ev.target.value)}/><input style={S.inp} placeholder="Diplôme" value={e.t} onChange={ev=>un("edu",i,"t",ev.target.value)}/><input style={S.inp} placeholder="École" value={e.s} onChange={ev=>un("edu",i,"s",ev.target.value)}/><Tr onClick={()=>ri("edu",i)}/></div>))}<button onClick={()=>ai("edu",{y:"",t:"",s:""})} style={S.bs}>+</button></div>),
+    projects:()=>(<div>{d.projects.map((p,i)=>(<div key={i} style={{...S.cd,position:"relative"}}>{d.projects.length>1&&<div style={{position:"absolute",top:8,right:8}}><Tr onClick={()=>ri("projects",i)}/></div>}<div style={{marginBottom:6}}><label style={S.lb}>Titre</label><input style={S.inp} value={p.t} onChange={e=>un("projects",i,"t",e.target.value)}/></div><div><label style={S.lb}>Desc</label><textarea style={S.ta} value={p.d} onChange={e=>un("projects",i,"d",e.target.value)}/></div></div>))}<button onClick={()=>ai("projects",{t:"",d:""})} style={S.bs}>+</button></div>),
+    contact:()=>(<div>
+      <div style={{marginBottom:12}}><label style={S.lb}>Email</label><input style={S.inp} type="email" value={d.email} onChange={e=>up("email",e.target.value)}/></div>
+      <label style={S.lb}>Liens</label>
+      {d.links.map((c,i)=>(<div key={i} style={{display:"grid",gridTemplateColumns:"80px 1fr 1fr 24px",gap:5,marginBottom:5,alignItems:"center"}}><select style={{...S.inp,padding:"8px 4px"}} value={c.p} onChange={e=>un("links",i,"p",e.target.value)}>{["x","tiktok","instagram","youtube","linkedin","github","website"].map(p=><option key={p} value={p}>{p}</option>)}</select><input style={S.inp} placeholder="@handle" value={c.h} onChange={e=>un("links",i,"h",e.target.value)}/><input style={S.inp} placeholder="https://..." value={c.u} onChange={e=>un("links",i,"u",e.target.value)}/><Tr onClick={()=>ri("links",i)}/></div>))}
+      <button onClick={()=>ai("links",{p:"x",h:"",u:""})} style={S.bs}>+</button>
+    </div>),
+  };
+
+  const R3=()=>{
+    const ci=cs>=secs.length?0:cs;
+    const cur=secs[ci]||secs[0];const m=SECS.find(s=>s.id===cur);const f=FM[cur];
+    if(!f||!m)return<div style={{color:T.tm}}>Aucune section.</div>;
+    return(<div>
+      <p style={S.mn}>// Contenu</p>
+      <h2 style={S.h2}>{m.i} {m.l}</h2>
+      <div style={{display:"flex",gap:4,marginBottom:16,flexWrap:"wrap"}}>
+        {secs.map((sid,idx)=>{const sm=SECS.find(s=>s.id===sid);return<button key={sid} onClick={()=>setCs(idx)} style={{padding:"4px 10px",borderRadius:6,fontSize:10,fontWeight:600,fontFamily:F.b,cursor:"pointer",background:idx===ci?ac:"transparent",color:idx===ci?"#fff":T.tm,border:`1px solid ${idx===ci?ac:T.bd}`}}>{sm?.i} {sm?.l}</button>})}
+      </div>
+      {f()}
+    </div>);
+  };
+
+  // ══ HTML GENERATOR ══
+  const genHTML=useCallback(()=>{
+    const th=TH[theme],fo=FO[font];
+    const e=s=>String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    const B={};
+
+    B.stats=d.stats.filter(s=>s.v).length?`<div class="stats-bar fade-in"><div class="stats-grid">${d.stats.filter(s=>s.v).map(s=>`<div class="si"><div class="sn">${e(s.v)}</div><div class="sd">${e(s.l)}</div></div>`).join("")}</div></div>`:"";
+
+    B.about=d.about?`<section id="apropos"><div class="c"><div class="sl fade-in">// À propos</div><h2 class="st fade-in">Qui suis-je ?</h2><div class="fade-in"><p style="color:var(--ts);font-size:1rem;line-height:1.8;margin-bottom:1rem">${e(d.about)}</p>${d.facts.filter(f=>f.t).map(f=>`<p style="color:var(--tm);font-size:.9rem;margin-bottom:.3rem">${f.i} ${e(f.t)}</p>`).join("")}</div></div></section>`:"";
+
+    B.experience=d.exps.filter(x=>x.co).length?`<section id="exp"><div class="c"><div class="sl fade-in">// Expériences</div><h2 class="st fade-in">Parcours</h2><div class="eg">${d.exps.filter(x=>x.co).map(x=>`<div class="ec fade-in"><div class="eh"><div class="ei">💼</div><div class="em"><h3>${e(x.co)}</h3><div class="er">${e(x.ro)}</div><div class="ep">${e(x.pe)}</div></div></div><div class="ed">${e(x.de)}</div><div class="et">${String(x.ta||"").split(",").filter(Boolean).map(t=>`<span class="etg">${t.trim()}</span>`).join("")}</div></div>`).join("")}</div></div></section>`:"";
+
+    const pL={twitter:"X / Twitter",tiktok:"TikTok",instagram:"Instagram",youtube:"YouTube",linkedin:"LinkedIn"};
+    const aH=Object.entries(d.accs).filter(([_,a])=>a.length&&a.some(x=>x.name)).map(([p,a])=>`<h3 class="ph fade-in">${pL[p]||p}</h3><div class="ag fade-in">${a.filter(x=>x.name).map(x=>`<div class="ac"><div class="an">${e(x.name)}</div><div class="ah">${e(x.handle)}</div><div class="af">${e(x.followers)}</div><div class="ap">abonnés</div></div>`).join("")}</div>`).join("");
+    B.accounts=aH?`<section id="comptes" style="background:var(--bs)"><div class="c"><div class="sl fade-in">// Comptes</div><h2 class="st fade-in">Comptes gérés</h2>${aH}</div></section>`:"";
+
+    B.showcase=d.shows.filter(x=>x.ti).length?`<section id="show"><div class="c"><div class="sl fade-in">// Créations</div><h2 class="st fade-in">${e(d.showTitle)}</h2><div class="sg">${d.shows.filter(x=>x.ti).map(x=>`<a href="${x.ur||'#'}" target="_blank" class="sc fade-in"><div class="sth" style="background:linear-gradient(135deg,${th.a}33,${th.a2}33)"><div class="pi"><svg width="20" height="20" viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg></div></div><div class="si2"><h4>${e(x.ti)}</h4><div class="sv">${e(x.me)}</div><div class="sp">${e(x.pl)}</div></div></a>`).join("")}</div></div></section>`:"";
+
+    B.charity=d.charity.filter(x=>x.na).length?`<section id="carit" style="background:var(--bs)"><div class="c"><div class="sl fade-in">// Engagement</div><h2 class="st fade-in">Actions caritatives</h2><div class="cg">${d.charity.filter(x=>x.na).map(x=>`<div class="cc fade-in"><h3>${e(x.na)}</h3><div class="cd2">${e(x.da)}</div><div class="ch">${e(x.hi)}</div><div class="cde">${e(x.de)}</div><div style="display:flex;flex-wrap:wrap;gap:.4rem">${String(x.ta||"").split(",").filter(Boolean).map(t=>`<span class="ct">${t.trim()}</span>`).join("")}</div></div>`).join("")}</div></div></section>`:"";
+
+    B.audience=(d.ages.some(a=>a.v>0)||d.countries.some(c=>c.n))?`<section id="aud"><div class="c"><div class="sl fade-in">// Démographie</div><h2 class="st fade-in">Mon audience</h2><div class="aug"><div class="auc fade-in"><h4>Âge</h4><div class="bc">${d.ages.filter(a=>a.v>0).map(a=>`<div class="br"><span class="bl">${e(a.l)}</span><div class="bt"><div class="bf" style="width:${a.v}%"></div></div><span class="bv">${a.v}%</span></div>`).join("")}</div></div><div class="auc fade-in"><h4>Genre</h4><div class="dw"><svg class="ds" viewBox="0 0 42 42"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#1e90ff" stroke-width="5" stroke-dasharray="${d.gender.m} ${100-d.gender.m}" stroke-dashoffset="25"/><circle cx="21" cy="21" r="15.915" fill="none" stroke="#ff69b4" stroke-width="5" stroke-dasharray="${d.gender.f} ${100-d.gender.f}" stroke-dashoffset="${25+(100-d.gender.m)}"/></svg><div class="dl"><div class="di"><span class="dd" style="background:#1e90ff"></span>H ${d.gender.m}%</div><div class="di"><span class="dd" style="background:#ff69b4"></span>F ${d.gender.f}%</div><div class="di"><span class="dd" style="background:#ffa500"></span>? ${d.gender.o}%</div></div></div></div>${d.countries.filter(c=>c.n).length?`<div class="auc fade-in"><h4>Pays</h4><div class="bc">${d.countries.filter(c=>c.n).map(c=>`<div class="br"><span class="bl">${c.f} ${e(c.n)}</span><div class="bt"><div class="bf" style="width:${c.v}%"></div></div><span class="bv">${c.v}%</span></div>`).join("")}</div></div>`:""}</div></div></section>`:"";
+
+    B.partners=d.partners.filter(Boolean).length?`<section style="background:var(--bs)"><div class="c"><div class="sl fade-in">// Collabs</div><h2 class="st fade-in">Partenariats</h2><div class="pr fade-in">${d.partners.filter(Boolean).map(p=>`<div class="pl">${e(p)}</div>`).join("")}</div></div></section>`:"";
+
+    B.skills=d.skills.filter(s=>s.n).length?`<section><div class="c"><div class="sl fade-in">// Compétences</div><h2 class="st fade-in">Savoir-faire</h2><div class="skg fade-in">${d.skills.filter(s=>s.n).map(s=>`<span class="skp${s.h?' hl':''}">${e(s.n)}</span>`).join("")}</div>${d.langs.filter(l=>l.n).length?`<h3 style="font-family:var(--fd);font-weight:700;margin-top:2rem;margin-bottom:1rem;font-size:1rem" class="fade-in">Langues</h3><div class="skg fade-in">${d.langs.filter(l=>l.n).map(l=>`<span class="skp">${l.f} ${e(l.n)} — ${e(l.l)}</span>`).join("")}</div>`:""}</div></section>`:"";
+
+    B.education=d.edu.filter(x=>x.t).length?`<section style="background:var(--bs)"><div class="c"><div class="sl fade-in">// Formation</div><h2 class="st fade-in">Diplômes</h2><div class="ftl fade-in">${d.edu.filter(x=>x.t).map(x=>`<div class="fi"><div class="fy">${e(x.y)}</div><h4>${e(x.t)}</h4><div class="fs">${e(x.s)}</div></div>`).join("")}</div></div></section>`:"";
+
+    B.projects=d.projects.filter(p=>p.t).length?`<section><div class="c"><div class="sl fade-in">// À venir</div><h2 class="st fade-in">Projets</h2><div class="csg">${d.projects.filter(p=>p.t).map(p=>`<div class="csc fade-in"><div class="csb">COMING SOON</div><h3>${e(p.t)}</h3><p>${e(p.d)}</p></div>`).join("")}</div></div></section>`:"";
+
+    B.contact=(d.links.filter(c=>c.h).length||d.email)?`<section class="cts" id="contact"><div class="c" style="position:relative;z-index:1"><div class="sl fade-in">// Contact</div><h2 class="st fade-in">Prêt à collaborer ?</h2><div class="cl fade-in">${d.links.filter(c=>c.h).map(c=>`<a href="${c.u||'#'}" target="_blank" class="cla">${e(c.h)}</a>`).join("")}${d.email?`<a href="mailto:${e(d.email)}" class="cla">📧 ${e(d.email)}</a>`:""}</div></div></section>`:"";
+
+    const ord=secs.filter(s=>s!=="hero").map(s=>B[s]||"").join("\n");
+    const hp=d.photo?`<div class="hiw"><img src="${d.photo}" alt="${e(d.name)}"></div>`:`<div class="hiw" style="display:flex;align-items:center;justify-content:center"><span style="font-size:72px;opacity:.5">👤</span></div>`;
+    const fs=d.stats.filter(s=>s.v);
+
+    return`<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>${e(d.name)||"Mediakit"} — Mediakit</title><meta name="theme-color" content="${th.a}"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="${fo.u}" rel="stylesheet"><style>:root{--bg:${th.bg};--bs:${th.bs};--bc:${th.bc};--a:${th.a};--ag:${th.gw};--a2:${th.a2};--t:${th.t};--ts:${th.ts};--tm:${th.tm};--bd:${th.bd};--gr:${th.g};--fd:${fo.d};--fb:${fo.b};--fm:${fo.m}}*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth}body{font-family:var(--fb);background:var(--bg);color:var(--t);line-height:1.6;overflow-x:hidden}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:var(--a);border-radius:3px}nav{position:fixed;top:0;left:0;right:0;z-index:1000;backdrop-filter:blur(20px);background:rgba(10,10,15,.8);border-bottom:1px solid var(--bd);padding:0 2rem}.ni{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;height:60px}.nl{font-family:var(--fd);font-weight:800;font-size:1.2rem;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-decoration:none}.nc{background:var(--gr);color:#fff;border:none;padding:.5rem 1.2rem;border-radius:6px;font-family:var(--fb);font-weight:600;font-size:.85rem;cursor:pointer;text-decoration:none;transition:transform .2s}.nc:hover{transform:translateY(-1px);box-shadow:0 4px 20px var(--ag)}section{padding:6rem 2rem}.c{max-width:1100px;margin:0 auto}.sl{font-family:var(--fm);font-size:.75rem;color:var(--a);text-transform:uppercase;letter-spacing:.15em;margin-bottom:.75rem}.st{font-family:var(--fd);font-size:clamp(1.6rem,3.5vw,2.4rem);font-weight:700;line-height:1.15;margin-bottom:1.5rem}.hero{min-height:100vh;display:flex;align-items:center;position:relative;padding-top:60px}.hero::before{content:'';position:absolute;top:-20%;right:-10%;width:600px;height:600px;background:radial-gradient(circle,var(--ag) 0%,transparent 70%);filter:blur(80px);opacity:.4;pointer-events:none}.hc{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;width:100%}.ht{z-index:1}.hb{display:inline-flex;align-items:center;gap:.5rem;background:${th.a}15;border:1px solid ${th.a}30;padding:.4rem 1rem;border-radius:50px;font-size:.8rem;color:var(--a);font-weight:500;margin-bottom:1.5rem}.hb .dot{width:6px;height:6px;background:var(--a);border-radius:50%;animation:pulse 2s infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}.hn{font-family:var(--fd);font-size:clamp(2.2rem,5vw,3.5rem);font-weight:800;line-height:1.05;margin-bottom:.25rem}.hn span{background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.htl{font-size:1.15rem;color:var(--ts);margin-bottom:1rem;min-height:1.5em}.hde{color:var(--tm);font-size:.95rem;max-width:480px;margin-bottom:2rem;line-height:1.7}.ha{display:flex;gap:1rem;flex-wrap:wrap}.bp{background:var(--gr);color:#fff;border:none;padding:.75rem 1.8rem;border-radius:8px;font-family:var(--fb);font-weight:600;font-size:.95rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:.5rem;transition:transform .2s}.bp:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--ag)}.bs2{background:transparent;color:var(--t);border:1px solid var(--bd);padding:.75rem 1.8rem;border-radius:8px;font-family:var(--fb);font-weight:500;font-size:.95rem;cursor:pointer;text-decoration:none;transition:border-color .3s}.bs2:hover{border-color:var(--a)}.hv{position:relative;display:flex;justify-content:center;align-items:center}.hiw{position:relative;width:320px;height:320px;border-radius:24px;overflow:hidden;border:2px solid var(--bd);background:var(--bc)}.hiw img{width:100%;height:100%;object-fit:cover}.hiw::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,15,.4) 0%,transparent 40%)}.hfs{position:absolute;background:var(--bc);border:1px solid var(--bd);border-radius:12px;padding:.75rem 1rem;backdrop-filter:blur(10px);animation:float 6s ease-in-out infinite}.hfs.s1{top:-10px;right:-30px}.hfs.s2{bottom:20px;left:-40px;animation-delay:2s}.hfs .sv2{font-family:var(--fd);font-weight:800;font-size:1.3rem;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.hfs .sl2{font-size:.7rem;color:var(--tm);text-transform:uppercase;letter-spacing:.05em}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}.stats-bar{background:var(--bs);border-top:1px solid var(--bd);border-bottom:1px solid var(--bd);padding:3rem 2rem}.stats-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:2rem;text-align:center}.si .sn{font-family:var(--fd);font-weight:800;font-size:clamp(1.5rem,3vw,2.2rem);background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.si .sd{font-size:.8rem;color:var(--tm);margin-top:.25rem}.eg{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:1.5rem}.ec{background:var(--bc);border:1px solid var(--bd);border-radius:16px;padding:1.75rem;transition:transform .3s,border-color .3s;position:relative;overflow:hidden}.ec::before{content:'';position:absolute;top:0;left:0;width:100%;height:3px;background:var(--gr);opacity:0;transition:opacity .3s}.ec:hover{border-color:${th.a}30;box-shadow:0 8px 30px rgba(0,0,0,.3)}.ec:hover::before{opacity:1}.eh{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}.ei{width:44px;height:44px;border-radius:10px;background:${th.a}15;display:flex;align-items:center;justify-content:center;font-size:1.2rem}.em h3{font-family:var(--fd);font-weight:700;font-size:1.05rem}.er{font-size:.8rem;color:var(--a);font-weight:500}.ep{font-size:.75rem;color:var(--tm);font-family:var(--fm)}.ed{font-size:.88rem;color:var(--ts);line-height:1.65}.et{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1rem}.etg{font-size:.7rem;padding:.25rem .7rem;border-radius:50px;background:${th.a}12;color:var(--a);font-weight:500;border:1px solid ${th.a}25}.ph{font-family:var(--fm);font-size:.8rem;color:var(--a);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.1em;margin-top:2rem}.ag{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem}.ac{background:var(--bc);border:1px solid var(--bd);border-radius:12px;padding:1.25rem;text-align:center;transition:transform .3s}.ac:hover{transform:translateY(-3px)}.an{font-family:var(--fd);font-weight:700;font-size:.95rem;margin-bottom:.25rem}.ah{font-family:var(--fm);font-size:.75rem;color:var(--tm);margin-bottom:.5rem}.af{font-family:var(--fd);font-weight:800;font-size:1.3rem;background:var(--gr);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.ap{font-size:.7rem;color:var(--tm)}.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.5rem}.sc{background:var(--bc);border:1px solid var(--bd);border-radius:14px;overflow:hidden;transition:transform .3s;text-decoration:none;color:inherit}.sc:hover{transform:translateY(-4px)}.sth{width:100%;height:180px;display:flex;align-items:center;justify-content:center}.pi{width:50px;height:50px;border-radius:50%;background:var(--gr);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px var(--ag)}.si2{padding:1.25rem}.si2 h4{font-family:var(--fd);font-weight:700;font-size:.95rem;margin-bottom:.25rem}.sv{font-family:var(--fm);font-size:.8rem;color:var(--a);font-weight:500}.sp{font-size:.75rem;color:var(--tm)}.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.5rem}.cc{background:var(--bc);border:1px solid var(--bd);border-radius:16px;padding:2rem;position:relative;overflow:hidden}.cc::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#4ade80,#22d3ee)}.cc h3{font-family:var(--fd);font-weight:800;font-size:1.2rem;margin-bottom:.5rem}.cd2{font-family:var(--fm);font-size:.75rem;color:var(--tm);margin-bottom:1rem}.ch{font-family:var(--fd);font-weight:800;font-size:1.8rem;color:#4ade80;margin-bottom:.5rem}.cde{font-size:.88rem;color:var(--ts);line-height:1.65;margin-bottom:1rem}.ct{font-size:.7rem;padding:.25rem .7rem;border-radius:50px;background:rgba(74,222,128,.08);color:#4ade80;font-weight:500;border:1px solid rgba(74,222,128,.15)}.aug{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.5rem}.auc{background:var(--bc);border:1px solid var(--bd);border-radius:14px;padding:1.75rem}.auc h4{font-family:var(--fd);font-weight:700;font-size:.95rem;margin-bottom:1rem;color:var(--ts)}.bc{display:flex;flex-direction:column;gap:.6rem}.br{display:flex;align-items:center;gap:.75rem}.bl{font-size:.8rem;color:var(--ts);width:90px;flex-shrink:0}.bt{flex:1;height:8px;background:rgba(255,255,255,.05);border-radius:4px;overflow:hidden}.bf{height:100%;border-radius:4px;background:var(--gr)}.bv{font-family:var(--fm);font-size:.75rem;color:var(--tm);width:35px;text-align:right}.dw{display:flex;align-items:center;gap:1.5rem}.ds{width:120px;height:120px}.dl{display:flex;flex-direction:column;gap:.4rem}.di{display:flex;align-items:center;gap:.5rem;font-size:.8rem;color:var(--ts)}.dd{width:10px;height:10px;border-radius:50%;flex-shrink:0}.pr{display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:center}.pl{background:var(--bc);border:1px solid var(--bd);border-radius:12px;padding:1.25rem 2rem;font-family:var(--fd);font-weight:700;font-size:1.1rem;color:var(--ts);transition:border-color .3s,transform .3s}.pl:hover{border-color:${th.a}30;transform:translateY(-2px)}.skg{display:flex;flex-wrap:wrap;gap:.75rem}.skp{padding:.5rem 1.2rem;border-radius:50px;font-size:.85rem;font-weight:500;border:1px solid var(--bd);background:var(--bc);color:var(--ts);transition:border-color .3s}.skp:hover{border-color:var(--a);color:var(--a)}.skp.hl{border-color:${th.a}40;color:var(--a);background:${th.a}12}.ftl{position:relative;padding-left:2rem}.ftl::before{content:'';position:absolute;left:6px;top:0;width:2px;height:100%;background:var(--bd)}.fi{position:relative;margin-bottom:2rem;padding-left:1.5rem}.fi::before{content:'';position:absolute;left:-2rem;top:6px;width:14px;height:14px;border-radius:50%;background:var(--gr);border:3px solid var(--bg)}.fy{font-family:var(--fm);font-size:.75rem;color:var(--a);margin-bottom:.25rem}.fi h4{font-family:var(--fd);font-weight:700;font-size:1rem}.fs{font-size:.85rem;color:var(--tm)}.csg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem}.csc{background:var(--bc);border:1px dashed ${th.a2}40;border-radius:16px;padding:2rem}.csb{display:inline-block;font-family:var(--fm);font-size:.7rem;padding:.25rem .75rem;border-radius:50px;background:${th.a2}15;color:var(--a2);border:1px solid ${th.a2}30;margin-bottom:1rem}.csc h3{font-family:var(--fd);font-weight:700;font-size:1.1rem;margin-bottom:.5rem}.csc p{font-size:.88rem;color:var(--tm);line-height:1.6}.cts{text-align:center;position:relative}.cts::before{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:500px;height:300px;background:radial-gradient(circle,var(--ag) 0%,transparent 70%);filter:blur(60px);opacity:.3;pointer-events:none}.cl{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-top:2rem}.cla{display:flex;align-items:center;gap:.5rem;padding:.75rem 1.5rem;border-radius:10px;background:var(--bc);border:1px solid var(--bd);color:var(--t);text-decoration:none;font-weight:500;font-size:.9rem;transition:border-color .3s,transform .3s}.cla:hover{border-color:var(--a);transform:translateY(-2px)}footer{text-align:center;padding:2rem;border-top:1px solid var(--bd);font-size:.8rem;color:var(--tm)}.fade-in{opacity:0;transform:translateY(30px);transition:opacity .8s,transform .8s}.fade-in.visible{opacity:1;transform:translateY(0)}.scrp{position:fixed;top:0;left:0;height:3px;background:var(--gr);z-index:1001;width:0%}.btt{position:fixed;bottom:2rem;right:2rem;width:48px;height:48px;border-radius:50%;background:var(--gr);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(20px);transition:opacity .3s,transform .3s;z-index:999;box-shadow:0 4px 20px var(--ag)}.btt.visible{opacity:1;transform:translateY(0)}.btt svg{width:20px;height:20px;fill:white}.ht,.hv{opacity:0;transform:translateY(40px)}.hero-loaded .ht{animation:hr .8s ease forwards .2s}.hero-loaded .hv{animation:hr .8s ease forwards .5s}@keyframes hr{to{opacity:1;transform:translateY(0)}}@media(max-width:768px){section{padding:4rem 1.25rem}.hero{min-height:auto;padding-top:80px;padding-bottom:3rem}.hc{grid-template-columns:1fr!important;gap:2rem;text-align:center}.hv{order:-1}.hiw{width:200px!important;height:200px!important}.hfs{display:none}.hn{font-size:2rem!important}.stats-grid{grid-template-columns:repeat(2,1fr)!important}.eg,.cg,.aug,.csg{grid-template-columns:1fr!important}.ag{grid-template-columns:repeat(2,1fr)!important}}@media print{nav,.scrp,.btt{display:none!important}body{background:#fff!important;color:#000!important}}</style></head><body>
+<div class="scrp" id="sp"></div>
+<nav><div class="ni"><a href="#" class="nl">${e(d.name)||"Mediakit"}</a>${secs.includes("contact")?`<a href="#contact" class="nc">Me contacter</a>`:""}</div></nav>
+<section class="hero"><div class="c"><div class="hc"><div class="ht">${d.badge?`<div class="hb"><span class="dot"></span> ${e(d.badge)}</div>`:""}<h1 class="hn"><span>${e(d.name)||"Ton Nom"}</span></h1>${d.tagline?`<p class="htl">${e(d.tagline)}</p>`:""}${d.desc?`<p class="hde">${e(d.desc)}</p>`:""}<div class="ha">${secs.includes("contact")?`<a href="#contact" class="bp">Collaborer ↗</a>`:""}<a href="#apropos" class="bs2">En savoir plus</a></div></div><div class="hv">${hp}${fs.length>=1?`<div class="hfs s1"><div class="sv2">${e(fs[0].v)}</div><div class="sl2">${e(fs[0].l)}</div></div>`:""}${fs.length>=2?`<div class="hfs s2"><div class="sv2">${e(fs[1].v)}</div><div class="sl2">${e(fs[1].l)}</div></div>`:""}</div></div></div></section>
+${ord}
+<footer><p>&copy; ${new Date().getFullYear()} ${e(d.name)||"Mediakit"} — Généré avec ❤️</p></footer>
+<button class="btt" id="btt" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg viewBox="0 0 24 24"><path d="M12 4l-8 8h5v8h6v-8h5z"/></svg></button>
+<script>var sp=document.getElementById('sp'),bt=document.getElementById('btt');window.addEventListener('scroll',function(){var s=window.scrollY,dd=document.documentElement.scrollHeight-window.innerHeight;if(sp)sp.style.width=(s/dd*100)+'%';if(bt){s>500?bt.classList.add('visible'):bt.classList.remove('visible')}});window.addEventListener('load',function(){var h=document.querySelector('.hero');if(h)h.classList.add('hero-loaded')});var o=new IntersectionObserver(function(e){e.forEach(function(n,i){if(n.isIntersecting)setTimeout(function(){n.target.classList.add('visible')},i*80)})},{threshold:.1,rootMargin:'0px 0px -50px 0px'});document.querySelectorAll('.fade-in').forEach(function(el){o.observe(el)});document.querySelectorAll('.ec,.ac,.sc,.cc,.auc,.csc,.pl').forEach(function(c){c.addEventListener('mousemove',function(e){var r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.style.transform='perspective(800px) rotateY('+(x*6)+'deg) rotateX('+(-y*6)+'deg) translateY(-4px)'});c.addEventListener('mouseleave',function(){c.style.transform='';c.style.transition='transform .5s ease'});c.addEventListener('mouseenter',function(){c.style.transition='transform .1s ease'})});var tl=document.querySelector('.htl');if(tl){var tx=tl.textContent;tl.textContent='';tl.style.borderRight='2px solid var(--a)';var ci=0;var ti=setInterval(function(){tl.textContent+=tx[ci];ci++;if(ci>=tx.length){clearInterval(ti);setTimeout(function(){tl.style.borderRight='none'},1e3)}},40)}var gl=document.createElement('div');gl.style.cssText='position:fixed;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,${th.gw.replace("0.3","0.06")} 0%,transparent 70%);pointer-events:none;z-index:9998;transform:translate(-50%,-50%)';document.body.appendChild(gl);document.addEventListener('mousemove',function(e){gl.style.left=e.clientX+'px';gl.style.top=e.clientY+'px'});document.querySelectorAll('.bp,.bs2,.nc,.cla').forEach(function(b){b.addEventListener('mousemove',function(e){var r=b.getBoundingClientRect();b.style.transform='translate('+(e.clientX-r.left-r.width/2)*.15+'px,'+(e.clientY-r.top-r.height/2)*.15+'px)'});b.addEventListener('mouseleave',function(){b.style.transform='';b.style.transition='transform .3s ease'});b.addEventListener('mouseenter',function(){b.style.transition='transform .05s ease'})});var bo=new IntersectionObserver(function(e){e.forEach(function(n){if(n.isIntersecting&&!n.target.dataset.a){n.target.dataset.a='1';n.target.querySelectorAll('.bf').forEach(function(f,i){var w=f.style.width;f.style.width='0%';setTimeout(function(){f.style.transition='width 1s ease';f.style.width=w},i*150)})}})},{threshold:.3});document.querySelectorAll('.bc').forEach(function(el){bo.observe(el)});</script></body></html>`;
+  },[theme,font,d,secs]);
+
+  const doExport=useCallback(()=>{
+    const h=genHTML();const b=new Blob([h],{type:"text/html"});const u=URL.createObjectURL(b);
+    const a=document.createElement("a");a.href=u;a.download=`${(d.name||"mediakit").toLowerCase().replace(/\s+/g,"-")}-mediakit.html`;a.click();URL.revokeObjectURL(u);
+  },[genHTML,d.name]);
+
+  // ══ CANVA INTEGRATION ══
+  const CANVA_TYPES=[
+    {k:"poster",l:"Poster",i:"🖼️",d:"Affiche grand format"},
+    {k:"instagram_post",l:"Post Instagram",i:"📸",d:"Carré 1080×1080"},
+    {k:"facebook_cover",l:"Couverture Facebook",i:"📘",d:"Bannière de profil"},
+    {k:"your_story",l:"Story",i:"📱",d:"Format vertical 9:16"},
+    {k:"youtube_banner",l:"Bannière YouTube",i:"▶️",d:"Header de chaîne"},
+    {k:"twitter_post",l:"Post X/Twitter",i:"𝕏",d:"Image pour tweet"},
+    {k:"business_card",l:"Carte de visite",i:"💳",d:"Recto format pro"},
+    {k:"flyer",l:"Flyer",i:"📄",d:"Tract promotionnel"},
+  ];
+
+  const genCanva=useCallback(async(designType)=>{
+    setCanvaLd(true);setCanvaErr("");setCanvaUrl(null);setCanvaThumb(null);
+    const th=TH[theme];
+    const statsStr=d.stats.filter(s=>s.v).map(s=>`${s.v} ${s.l}`).join(" · ");
+    const skillsStr=d.skills.filter(s=>s.n&&s.h).map(s=>s.n).slice(0,4).join(", ");
+    const partnersStr=d.partners.filter(Boolean).slice(0,4).join(", ");
+
+    const prompt=`Crée un design ${designType} professionnel pour un mediakit/portfolio personnel.
+
+INFORMATIONS DU PROFIL:
+- Nom: ${d.name||"Créateur"}
+- Tagline: ${d.tagline||"Professionnel créatif"}
+- Bio: ${d.desc||d.about||"Professionnel créatif disponible pour des collaborations"}
+${statsStr?`- Stats clés: ${statsStr}`:""}
+${skillsStr?`- Compétences: ${skillsStr}`:""}
+${partnersStr?`- Partenaires: ${partnersStr}`:""}
+${d.email?`- Contact: ${d.email}`:""}
+${d.badge?`- Statut: ${d.badge}`:""}
+
+STYLE VISUEL:
+- Thème: ${th.n} — ambiance sombre et premium
+- Couleur principale: ${th.a}
+- Couleur secondaire: ${th.a2}
+- Dégradé: de ${th.a} vers ${th.a2}
+- Style: professionnel, moderne, impactant avec fond sombre
+- Utilise des accents de couleur vifs sur fond noir/très sombre
+- Ajoute des éléments graphiques abstraits (formes géométriques, lignes, dégradés)
+- Typographie: gros titre en gras pour le nom, sous-titre plus léger pour la tagline
+
+Le design doit donner envie de collaborer avec cette personne. Rends-le visuellement frappant et mémorable.`;
+
+    try{
+      const r=await fetch("https://api.anthropic.com/v1/messages",{
+        method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          model:"claude-sonnet-4-20250514",max_tokens:4000,
+          messages:[{role:"user",content:prompt}],
+          mcp_servers:[{type:"url",url:"https://mcp.canva.com/mcp",name:"canva-mcp"}]
+        })
+      });
+      if(!r.ok){const e=await r.text();console.error("Canva API error:",r.status,e);setCanvaErr("Erreur API. Réessaie.");setCanvaLd(false);return;}
+      const data=await r.json();
+      console.log("Canva response:",JSON.stringify(data.content?.map(c=>c.type)));
+
+      // Extract useful info from response
+      let foundUrl=null,foundThumb=null,responseText="";
+      for(const block of (data.content||[])){
+        if(block.type==="text"&&block.text){
+          responseText+=block.text+"\n";
+          // Look for Canva URLs in text
+          const urlMatch=block.text.match(/https:\/\/www\.canva\.com\/design\/[^\s)>\]]+/);
+          if(urlMatch)foundUrl=urlMatch[0];
+        }
+        if(block.type==="mcp_tool_result"&&block.content){
+          for(const sub of (Array.isArray(block.content)?block.content:[block.content])){
+            const txt=sub?.text||sub?.data||"";
+            if(typeof txt==="string"){
+              // Parse for URLs and thumbnails
+              try{
+                const parsed=JSON.parse(txt);
+                if(parsed?.url)foundUrl=parsed.url;
+                if(parsed?.edit_url)foundUrl=parsed.edit_url;
+                if(parsed?.design_url)foundUrl=parsed.design_url;
+                if(parsed?.thumbnail?.url)foundThumb=parsed.thumbnail.url;
+                if(parsed?.thumbnail)foundThumb=typeof parsed.thumbnail==="string"?parsed.thumbnail:parsed.thumbnail.url;
+                // Handle candidates array from generate-design
+                if(Array.isArray(parsed?.candidates)){
+                  const c=parsed.candidates[0];
+                  if(c?.url)foundUrl=c.url;
+                  if(c?.thumbnail_url)foundThumb=c.thumbnail_url;
+                  if(c?.thumbnail?.url)foundThumb=c.thumbnail.url;
+                }
+              }catch{
+                const urlM=txt.match(/https:\/\/www\.canva\.com\/design\/[^\s"')>\]]+/);
+                if(urlM)foundUrl=urlM[0];
+                const thumbM=txt.match(/(https:\/\/[^\s"']+\.(?:png|jpg|jpeg|webp))/i);
+                if(thumbM&&!foundThumb)foundThumb=thumbM[1];
+              }
+            }
+          }
+        }
+      }
+
+      if(foundUrl||foundThumb){
+        setCanvaUrl(foundUrl);
+        setCanvaThumb(foundThumb);
+      }else{
+        // Even without a direct URL, the design may have been created
+        setCanvaErr("Le design a été créé dans Canva mais le lien n'a pas pu être récupéré. Vérifie ton compte Canva !");
+        if(responseText)console.log("Canva response text:",responseText);
+      }
+    }catch(e){
+      console.error("Canva fetch error:",e);
+      setCanvaErr("Erreur de connexion. Vérifie que Canva est bien connecté et réessaie.");
+    }
+    setCanvaLd(false);
+  },[d,theme]);
+
+  // ══ STEP 4: PREVIEW ══
+  const R4=()=>{const h=genHTML();return(<div>
+    <p style={S.mn}>// Aperçu</p>
+    <h2 style={S.h2}>Ton Mediakit est prêt !</h2>
+    <div style={{display:"flex",gap:8,marginBottom:16,flexWrap:"wrap"}}>
+      <button onClick={doExport} style={S.b1}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Télécharger HTML</button>
+      <button onClick={()=>{const w=window.open("","_blank");if(w){w.document.write(h);w.document.close()}}} style={S.b2}><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg> Nouvel onglet</button>
+    </div>
+
+    {/* PREVIEW IFRAME */}
+    <div style={{...S.cd,padding:0,overflow:"hidden",height:420,borderRadius:14,marginBottom:24}}>
+      <iframe srcDoc={h} style={{width:"100%",height:"100%",border:"none"}} title="Preview" sandbox="allow-scripts"/>
+    </div>
+
+    {/* ── CANVA SECTION ── */}
+    <div style={{borderTop:`1px solid ${T.bd}`,paddingTop:24}}>
+      <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:6}}>
+        <div style={{width:32,height:32,borderRadius:8,background:`${ac}15`,display:"flex",alignItems:"center",justifyContent:"center"}}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke={ac} strokeWidth="1.5"/><path d="M15.5 10.5c0 2.5-2 4.5-4.5 4.5S7 14.5 7 12s2-4.5 4.5-4.5c1.5 0 2.8.7 3.6 1.8" stroke={ac} strokeWidth="1.5" strokeLinecap="round"/></svg>
+        </div>
+        <div>
+          <div style={{fontFamily:F.d,fontWeight:700,fontSize:15}}>Visuels Canva</div>
+          <div style={{fontSize:11,color:T.tm}}>Génère automatiquement des designs pro avec tes infos</div>
+        </div>
+      </div>
+
+      {/* TYPE SELECTOR */}
+      <div style={{display:"grid",gridTemplateColumns:"repeat(4,1fr)",gap:6,marginBottom:14,marginTop:14}}>
+        {CANVA_TYPES.map(ct=>(
+          <div key={ct.k} onClick={()=>setCanvaType(ct.k)}
+            style={{...S.cd,cursor:"pointer",padding:"10px 8px",marginBottom:0,textAlign:"center",
+              borderColor:canvaType===ct.k?ac:T.bd,
+              background:canvaType===ct.k?`${ac}08`:"transparent",
+              boxShadow:canvaType===ct.k?`0 0 15px ${T.gw}`:"none",
+              transition:"all 0.2s"}}>
+            <div style={{fontSize:18,marginBottom:3}}>{ct.i}</div>
+            <div style={{fontSize:10,fontWeight:600,fontFamily:F.d,color:canvaType===ct.k?T.t:T.ts}}>{ct.l}</div>
+          </div>
+        ))}
+      </div>
+
+      <button onClick={()=>genCanva(canvaType)} disabled={canvaLd}
+        style={{...S.b1,width:"100%",justifyContent:"center",padding:"12px 20px",fontSize:14,
+          opacity:canvaLd?.6:1,position:"relative",overflow:"hidden"}}>
+        {canvaLd?<><div style={{width:16,height:16,borderRadius:"50%",border:`2px solid rgba(255,255,255,0.3)`,borderTopColor:"#fff",animation:"spin .8s linear infinite"}}/> Canva génère ton design...</>
+        :<>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="1.5"/><path d="M15.5 10.5c0 2.5-2 4.5-4.5 4.5S7 14.5 7 12s2-4.5 4.5-4.5c1.5 0 2.8.7 3.6 1.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/></svg>
+          Générer {CANVA_TYPES.find(c=>c.k===canvaType)?.l||"un design"} avec Canva
+        </>}
+      </button>
+
+      {canvaLd&&<div style={{marginTop:12,padding:14,borderRadius:10,background:`${ac}06`,border:`1px solid ${ac}15`}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <div style={{width:8,height:8,borderRadius:"50%",background:ac,animation:"pulse 1.5s infinite"}}/>
+          <span style={{fontSize:12,color:T.ts}}>L'IA crée ton design personnalisé... (~15-30s)</span>
+        </div>
+        <div style={{fontSize:10,color:T.tm,marginTop:6}}>Canva utilise ton nom, ta tagline, tes couleurs et tes stats pour créer un visuel unique.</div>
+      </div>}
+
+      {canvaErr&&<div style={{marginTop:12,...S.cd,borderColor:"#f59e0b40",background:"#f59e0b08",marginBottom:0}}>
+        <div style={{fontSize:12,color:"#fbbf24"}}>{canvaErr}</div>
+        <button onClick={()=>setCanvaErr("")} style={{float:"right",background:"none",border:"none",color:"#fbbf24",cursor:"pointer",fontSize:11,marginTop:4}}>✕ Fermer</button>
+      </div>}
+
+      {(canvaUrl||canvaThumb)&&!canvaLd&&<div style={{marginTop:14,...S.cd,borderColor:`${ac}25`,background:`${ac}04`,marginBottom:0}}>
+        <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:10}}>
+          <span style={{fontSize:16}}>✅</span>
+          <span style={{fontFamily:F.d,fontWeight:700,fontSize:13}}>Design créé avec succès !</span>
+        </div>
+        {canvaThumb&&<div style={{borderRadius:10,overflow:"hidden",marginBottom:12,border:`1px solid ${T.bd}`}}>
+          <img src={canvaThumb} alt="Canva design preview" style={{width:"100%",display:"block"}}/>
+        </div>}
+        {canvaUrl&&<a href={canvaUrl} target="_blank" rel="noopener noreferrer"
+          style={{...S.b1,width:"100%",justifyContent:"center",textDecoration:"none",display:"flex"}}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Ouvrir & éditer dans Canva
+        </a>}
+        <div style={{display:"flex",gap:6,marginTop:8}}>
+          <button onClick={()=>genCanva(canvaType)} style={{...S.b2,flex:1,justifyContent:"center",fontSize:11}}>🔄 Regénérer</button>
+          <button onClick={()=>{setCanvaUrl(null);setCanvaThumb(null)}} style={{...S.b2,fontSize:11}}>✕</button>
+        </div>
+      </div>}
+    </div>
+  </div>)};
+
+  const RS=[R0,R1,R2,R3,R4];
+  const cn=()=>{if(step===0)return prof!==null;if(step===2)return secs.length>=1;return true};
+
+  const enterBuilder=(tmpl)=>{
+    if(tmpl)loadTemplate(tmpl);
+    setView("builder");
+  };
+
+  // ══ LANDING PAGE ══
+  const Landing=()=>{
+    const features=[
+      {i:"🤖",t:"Import CV par IA",d:"Uploade ton PDF, l'IA extrait tout et pose des questions intelligentes."},
+      {i:"🎨",t:"6 Thèmes premium",d:"Ember, Ocean, Aurora, Mint, Solar, Ivory — chacun avec ses couleurs uniques."},
+      {i:"📐",t:"13 Sections modulables",d:"Drag & drop, réordonne, active ou désactive selon ton profil."},
+      {i:"✨",t:"Génération IA",d:"Tagline, bio, descriptions — l'IA t'aide à chaque étape."},
+      {i:"🎯",t:"Visuels Canva intégrés",d:"Génère posters, posts Insta, bannières YouTube et plus — directement depuis tes infos."},
+      {i:"🚀",t:"Export HTML + Canva",d:"Site HTML animé + visuels Canva éditables. Le combo ultime."}
+    ];
+    const tpls=[
+      {k:"elies",n:"Créateur",e:"🔥",th:TH.ember,d:"CM & créateur de contenu",tags:["12 sections","Stats","Comptes gérés"]},
+      {k:"devDesigner",n:"Dev / Designer",e:"🌊",th:TH.ocean,d:"Portfolio technique & créatif",tags:["7 sections","Projets","Skills"]},
+      {k:"influencer",n:"Influenceur",e:"🌌",th:TH.aurora,d:"Lifestyle & audience",tags:["8 sections","Audience","Partenariats"]}
+    ];
+
+    return(
+      <div style={{minHeight:"100vh",background:"#06060c",color:"#f0f0f5",fontFamily:"'DM Sans',sans-serif",overflow:"hidden",position:"relative"}}>
+        <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800;900&family=Poppins:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+        {/* BG EFFECTS */}
+        <div style={{position:"fixed",inset:0,pointerEvents:"none",overflow:"hidden"}}>
+          <div style={{position:"absolute",top:"-15%",left:"50%",transform:"translateX(-50%)",width:900,height:900,background:"radial-gradient(circle,rgba(255,77,77,0.08) 0%,rgba(255,140,66,0.04) 40%,transparent 70%)",filter:"blur(60px)"}}/>
+          <div style={{position:"absolute",bottom:"-10%",right:"-10%",width:600,height:600,background:"radial-gradient(circle,rgba(168,85,247,0.06) 0%,transparent 70%)",filter:"blur(80px)"}}/>
+          <div style={{position:"absolute",top:"40%",left:"-5%",width:400,height:400,background:"radial-gradient(circle,rgba(59,130,246,0.05) 0%,transparent 70%)",filter:"blur(60px)"}}/>
+        </div>
+
+        {/* NAV */}
+        <nav style={{position:"fixed",top:0,left:0,right:0,zIndex:100,backdropFilter:"blur(20px)",background:"rgba(6,6,12,0.7)",borderBottom:"1px solid rgba(255,255,255,0.05)"}}>
+          <div style={{maxWidth:1200,margin:"0 auto",display:"flex",alignItems:"center",justifyContent:"space-between",height:60,padding:"0 24px"}}>
+            <div style={{display:"flex",alignItems:"center",gap:8}}>
+              <div style={{fontFamily:"'Poppins',sans-serif",fontWeight:800,fontSize:18,background:"linear-gradient(135deg,#ff4d4d,#ff8c42)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>MediaKit.gen</div>
+              <span style={{fontFamily:"'JetBrains Mono',monospace",fontSize:9,color:"#55556a",padding:"2px 8px",borderRadius:50,border:"1px solid rgba(255,255,255,0.06)"}}>v4.0</span>
+            </div>
+            <button onClick={()=>enterBuilder()} style={{background:"linear-gradient(135deg,#ff4d4d,#ff8c42)",color:"#fff",border:"none",padding:"8px 20px",borderRadius:8,fontFamily:"'DM Sans',sans-serif",fontWeight:600,fontSize:13,cursor:"pointer",transition:"transform 0.2s, box-shadow 0.2s"}} onMouseEnter={e=>{e.target.style.transform="translateY(-1px)";e.target.style.boxShadow="0 4px 20px rgba(255,77,77,0.3)"}} onMouseLeave={e=>{e.target.style.transform="";e.target.style.boxShadow=""}}>
+              Créer mon Mediakit →
+            </button>
+          </div>
+        </nav>
+
+        {/* HERO */}
+        <section style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",textAlign:"center",position:"relative",padding:"100px 24px 60px"}}>
+          <div style={{maxWidth:800,position:"relative",zIndex:1}}>
+            <div style={{display:"inline-flex",alignItems:"center",gap:8,background:"rgba(255,77,77,0.08)",border:"1px solid rgba(255,77,77,0.15)",padding:"6px 16px",borderRadius:50,fontSize:12,color:"#ff4d4d",fontWeight:500,marginBottom:28,animation:"landFadeUp 0.8s ease forwards",opacity:0}}>
+              <span style={{width:6,height:6,background:"#ff4d4d",borderRadius:"50%",animation:"lpulse 2s infinite"}}/>
+              Générateur IA — 100% gratuit
+            </div>
+            <h1 style={{fontFamily:"'Poppins',sans-serif",fontWeight:800,fontSize:"clamp(2.5rem,6vw,4.2rem)",lineHeight:1.05,marginBottom:20,animation:"landFadeUp 0.8s ease 0.15s forwards",opacity:0}}>
+              Ton <span style={{background:"linear-gradient(135deg,#ff4d4d,#ff8c42,#a855f7)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Mediakit pro</span><br/>en quelques minutes
+            </h1>
+            <p style={{fontSize:"clamp(1rem,2vw,1.2rem)",color:"#8a8a9a",maxWidth:560,margin:"0 auto 36px",lineHeight:1.7,animation:"landFadeUp 0.8s ease 0.3s forwards",opacity:0}}>
+              Importe ton CV, choisis un style, personnalise tes sections — l'IA s'occupe du reste. Exporte un site HTML premium avec des effets dignes d'un studio.
+            </p>
+            <div style={{display:"flex",gap:12,justifyContent:"center",flexWrap:"wrap",animation:"landFadeUp 0.8s ease 0.45s forwards",opacity:0}}>
+              <button onClick={()=>enterBuilder()} style={{background:"linear-gradient(135deg,#ff4d4d,#ff8c42)",color:"#fff",border:"none",padding:"14px 32px",borderRadius:10,fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:16,cursor:"pointer",display:"flex",alignItems:"center",gap:8,transition:"transform 0.2s, box-shadow 0.2s"}} onMouseEnter={e=>{e.target.style.transform="translateY(-2px)";e.target.style.boxShadow="0 8px 30px rgba(255,77,77,0.3)"}} onMouseLeave={e=>{e.target.style.transform="";e.target.style.boxShadow=""}}>
+                🚀 Commencer gratuitement
+              </button>
+              <button onClick={()=>document.getElementById("templates-section")?.scrollIntoView({behavior:"smooth"})} style={{background:"transparent",color:"#f0f0f5",border:"1px solid rgba(255,255,255,0.1)",padding:"14px 28px",borderRadius:10,fontFamily:"'DM Sans',sans-serif",fontWeight:500,fontSize:16,cursor:"pointer",transition:"border-color 0.3s"}} onMouseEnter={e=>e.target.style.borderColor="rgba(255,77,77,0.4)"} onMouseLeave={e=>e.target.style.borderColor="rgba(255,255,255,0.1)"}>
+                Voir les templates ↓
+              </button>
+            </div>
+
+            {/* FLOATING PREVIEW CARDS */}
+            <div style={{marginTop:60,position:"relative",height:320,animation:"landFadeUp 1s ease 0.6s forwards",opacity:0}}>
+              <div style={{position:"absolute",left:"50%",top:0,transform:"translateX(-50%)",width:"min(100%,600px)",height:280,borderRadius:16,overflow:"hidden",border:"1px solid rgba(255,255,255,0.08)",boxShadow:"0 20px 60px rgba(0,0,0,0.5)"}}>
+                <div style={{background:"#0a0a0f",padding:16,height:"100%",display:"flex",flexDirection:"column"}}>
+                  <div style={{display:"flex",gap:5,marginBottom:12}}><div style={{width:8,height:8,borderRadius:"50%",background:"#ff5f56"}}/><div style={{width:8,height:8,borderRadius:"50%",background:"#ffbd2e"}}/><div style={{width:8,height:8,borderRadius:"50%",background:"#27c93f"}}/></div>
+                  <div style={{flex:1,borderRadius:10,background:"linear-gradient(135deg,#12121a,#16161f)",display:"flex",alignItems:"center",justifyContent:"center",position:"relative",overflow:"hidden"}}>
+                    <div style={{position:"absolute",top:16,left:20}}><div style={{fontFamily:"'Poppins',sans-serif",fontWeight:800,fontSize:28,background:"linear-gradient(135deg,#ff4d4d,#ff8c42)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Eliès</div><div style={{fontSize:12,color:"#8a8a9a",marginTop:2}}>Community Manager & Créateur</div></div>
+                    <div style={{position:"absolute",right:20,top:16,background:"#16161f",border:"1px solid rgba(255,255,255,0.06)",borderRadius:10,padding:"8px 14px",textAlign:"center"}}><div style={{fontFamily:"'Poppins',sans-serif",fontWeight:800,fontSize:16,background:"linear-gradient(135deg,#ff4d4d,#ff8c42)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>165K</div><div style={{fontSize:8,color:"#55556a",textTransform:"uppercase",letterSpacing:"0.1em"}}>Abonnés</div></div>
+                    <div style={{position:"absolute",bottom:16,left:20,right:20,display:"flex",gap:8}}>{["CM","Stratégie","TikTok","Montage"].map(t=><span key={t} style={{fontSize:9,padding:"3px 10px",borderRadius:50,background:"rgba(255,77,77,0.08)",color:"#ff4d4d",border:"1px solid rgba(255,77,77,0.15)"}}>{t}</span>)}</div>
+                  </div>
+                </div>
+              </div>
+              {/* Floating accent cards */}
+              <div style={{position:"absolute",top:30,left:0,background:"#111827",border:"1px solid rgba(59,130,246,0.15)",borderRadius:10,padding:"10px 16px",animation:"lfloat 6s ease-in-out infinite",boxShadow:"0 8px 24px rgba(0,0,0,0.3)"}}><div style={{fontFamily:"'Poppins',sans-serif",fontWeight:800,fontSize:14,background:"linear-gradient(135deg,#3b82f6,#06b6d4)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>50+</div><div style={{fontSize:8,color:"#4a5578"}}>Projets</div></div>
+              <div style={{position:"absolute",bottom:20,right:0,background:"#161625",border:"1px solid rgba(168,85,247,0.15)",borderRadius:10,padding:"10px 16px",animation:"lfloat 6s ease-in-out 2s infinite",boxShadow:"0 8px 24px rgba(0,0,0,0.3)"}}><div style={{fontFamily:"'Poppins',sans-serif",fontWeight:800,fontSize:14,background:"linear-gradient(135deg,#a855f7,#ec4899)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>320K</div><div style={{fontSize:8,color:"#5a4578"}}>Instagram</div></div>
+            </div>
+          </div>
+        </section>
+
+        {/* FEATURES */}
+        <section style={{padding:"80px 24px",position:"relative"}}>
+          <div style={{maxWidth:1100,margin:"0 auto"}}>
+            <div style={{textAlign:"center",marginBottom:56}}>
+              <div style={{fontFamily:"'JetBrains Mono',monospace",fontSize:11,color:"#ff4d4d",textTransform:"uppercase",letterSpacing:"0.15em",marginBottom:10}}>// Fonctionnalités</div>
+              <h2 style={{fontFamily:"'Poppins',sans-serif",fontWeight:700,fontSize:"clamp(1.6rem,3.5vw,2.4rem)"}}>Tout ce qu'il faut, <span style={{background:"linear-gradient(135deg,#ff4d4d,#ff8c42)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>rien de plus</span></h2>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(300px,1fr))",gap:16}}>
+              {features.map((f,i)=>(
+                <div key={i} style={{background:"#0c0c14",border:"1px solid rgba(255,255,255,0.05)",borderRadius:14,padding:24,transition:"border-color 0.3s, transform 0.3s",cursor:"default"}} onMouseEnter={e=>{e.currentTarget.style.borderColor="rgba(255,77,77,0.2)";e.currentTarget.style.transform="translateY(-2px)"}} onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,0.05)";e.currentTarget.style.transform=""}}>
+                  <div style={{fontSize:28,marginBottom:12}}>{f.i}</div>
+                  <div style={{fontFamily:"'Poppins',sans-serif",fontWeight:700,fontSize:15,marginBottom:6}}>{f.t}</div>
+                  <div style={{fontSize:13,color:"#8a8a9a",lineHeight:1.6}}>{f.d}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* THEMES SHOWCASE */}
+        <section style={{padding:"80px 24px",background:"#08080f"}}>
+          <div style={{maxWidth:1100,margin:"0 auto"}}>
+            <div style={{textAlign:"center",marginBottom:48}}>
+              <div style={{fontFamily:"'JetBrains Mono',monospace",fontSize:11,color:"#ff4d4d",textTransform:"uppercase",letterSpacing:"0.15em",marginBottom:10}}>// Thèmes</div>
+              <h2 style={{fontFamily:"'Poppins',sans-serif",fontWeight:700,fontSize:"clamp(1.6rem,3.5vw,2.2rem)"}}>6 ambiances, <span style={{background:"linear-gradient(135deg,#a855f7,#ec4899)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>ton style</span></h2>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(160px,1fr))",gap:12}}>
+              {Object.entries(TH).map(([k,t])=>(
+                <div key={k} style={{background:t.bg,border:`1px solid ${t.bd}`,borderRadius:12,padding:18,textAlign:"center",transition:"transform 0.3s, box-shadow 0.3s",cursor:"default"}} onMouseEnter={e=>{e.currentTarget.style.transform="translateY(-3px)";e.currentTarget.style.boxShadow=`0 8px 30px ${t.gw}`}} onMouseLeave={e=>{e.currentTarget.style.transform="";e.currentTarget.style.boxShadow=""}}>
+                  <div style={{fontSize:28,marginBottom:8}}>{t.e}</div>
+                  <div style={{fontFamily:"'Poppins',sans-serif",fontWeight:700,fontSize:14,color:t.t}}>{t.n}</div>
+                  <div style={{display:"flex",gap:4,justifyContent:"center",marginTop:10}}>{[t.a,t.a2,t.bc,t.bs].map((c,i)=><div key={i} style={{width:16,height:16,borderRadius:4,background:c,border:`1px solid ${t.bd}`}}/>)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* TEMPLATES */}
+        <section id="templates-section" style={{padding:"80px 24px",position:"relative"}}>
+          <div style={{maxWidth:1100,margin:"0 auto"}}>
+            <div style={{textAlign:"center",marginBottom:48}}>
+              <div style={{fontFamily:"'JetBrains Mono',monospace",fontSize:11,color:"#ff4d4d",textTransform:"uppercase",letterSpacing:"0.15em",marginBottom:10}}>// Templates</div>
+              <h2 style={{fontFamily:"'Poppins',sans-serif",fontWeight:700,fontSize:"clamp(1.6rem,3.5vw,2.2rem)"}}>Démarre en <span style={{background:"linear-gradient(135deg,#ff4d4d,#ff8c42)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>30 secondes</span></h2>
+              <p style={{color:"#8a8a9a",fontSize:14,marginTop:8,maxWidth:500,margin:"8px auto 0"}}>Choisis un template pré-rempli et personnalise-le, ou pars de zéro.</p>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(300px,1fr))",gap:18}}>
+              {tpls.map(t=>(
+                <div key={t.k} onClick={()=>enterBuilder(t.k)} style={{background:"#0c0c14",border:"1px solid rgba(255,255,255,0.06)",borderRadius:16,padding:28,cursor:"pointer",transition:"border-color 0.3s, transform 0.3s, box-shadow 0.3s",position:"relative",overflow:"hidden"}} onMouseEnter={e=>{e.currentTarget.style.borderColor=t.th.a+"40";e.currentTarget.style.transform="translateY(-4px)";e.currentTarget.style.boxShadow=`0 12px 40px ${t.th.gw}`}} onMouseLeave={e=>{e.currentTarget.style.borderColor="rgba(255,255,255,0.06)";e.currentTarget.style.transform="";e.currentTarget.style.boxShadow=""}}>
+                  <div style={{position:"absolute",top:0,left:0,right:0,height:3,background:t.th.g,opacity:0.6}}/>
+                  <div style={{fontSize:36,marginBottom:12}}>{t.e}</div>
+                  <div style={{fontFamily:"'Poppins',sans-serif",fontWeight:700,fontSize:18,marginBottom:4}}>{t.n}</div>
+                  <div style={{fontSize:13,color:"#8a8a9a",marginBottom:16}}>{t.d}</div>
+                  <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>{t.tags.map(tag=><span key={tag} style={{fontSize:10,padding:"3px 10px",borderRadius:50,background:`${t.th.a}10`,color:t.th.a,border:`1px solid ${t.th.a}20`,fontWeight:500}}>{tag}</span>)}</div>
+                  <div style={{marginTop:18,fontSize:12,fontWeight:600,color:t.th.a,display:"flex",alignItems:"center",gap:4}}>Utiliser ce template <span style={{transition:"transform 0.2s"}}>→</span></div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* HOW IT WORKS */}
+        <section style={{padding:"80px 24px",background:"#08080f"}}>
+          <div style={{maxWidth:800,margin:"0 auto",textAlign:"center"}}>
+            <div style={{fontFamily:"'JetBrains Mono',monospace",fontSize:11,color:"#ff4d4d",textTransform:"uppercase",letterSpacing:"0.15em",marginBottom:10}}>// Comment ça marche</div>
+            <h2 style={{fontFamily:"'Poppins',sans-serif",fontWeight:700,fontSize:"clamp(1.6rem,3.5vw,2.2rem)",marginBottom:48}}>3 étapes, <span style={{background:"linear-gradient(135deg,#10b981,#34d399)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>zéro friction</span></h2>
+            <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(200px,1fr))",gap:24}}>
+              {[{n:"01",t:"Choisis & importe",d:"Template, CV ou page blanche — tout marche.",i:"📄"},{n:"02",t:"Personnalise",d:"Thème, sections, contenu — avec l'aide de l'IA.",i:"✏️"},{n:"03",t:"Exporte",d:"Un HTML autonome, animé, responsive. C'est tout.",i:"🎉"}].map(s=>(
+                <div key={s.n} style={{position:"relative"}}>
+                  <div style={{fontFamily:"'Poppins',sans-serif",fontWeight:800,fontSize:48,background:"linear-gradient(135deg,rgba(255,77,77,0.15),rgba(255,140,66,0.08))",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent",marginBottom:8}}>{s.n}</div>
+                  <div style={{fontSize:28,marginBottom:10}}>{s.i}</div>
+                  <div style={{fontFamily:"'Poppins',sans-serif",fontWeight:700,fontSize:15,marginBottom:6}}>{s.t}</div>
+                  <div style={{fontSize:13,color:"#8a8a9a",lineHeight:1.6}}>{s.d}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section style={{padding:"100px 24px",textAlign:"center",position:"relative"}}>
+          <div style={{position:"absolute",bottom:0,left:"50%",transform:"translateX(-50%)",width:600,height:300,background:"radial-gradient(circle,rgba(255,77,77,0.1) 0%,transparent 70%)",filter:"blur(60px)",pointerEvents:"none"}}/>
+          <div style={{position:"relative",zIndex:1}}>
+            <h2 style={{fontFamily:"'Poppins',sans-serif",fontWeight:800,fontSize:"clamp(1.8rem,4vw,2.8rem)",marginBottom:16}}>Prêt à créer ton <span style={{background:"linear-gradient(135deg,#ff4d4d,#ff8c42)",WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>Mediakit</span> ?</h2>
+            <p style={{color:"#8a8a9a",fontSize:15,marginBottom:32,maxWidth:400,margin:"0 auto 32px"}}>Gratuit, sans inscription, export instantané.</p>
+            <button onClick={()=>enterBuilder()} style={{background:"linear-gradient(135deg,#ff4d4d,#ff8c42)",color:"#fff",border:"none",padding:"16px 40px",borderRadius:12,fontFamily:"'DM Sans',sans-serif",fontWeight:700,fontSize:17,cursor:"pointer",transition:"transform 0.2s, box-shadow 0.2s"}} onMouseEnter={e=>{e.target.style.transform="translateY(-2px) scale(1.02)";e.target.style.boxShadow="0 8px 30px rgba(255,77,77,0.35)"}} onMouseLeave={e=>{e.target.style.transform="";e.target.style.boxShadow=""}}>
+              🚀 Lancer le générateur
+            </button>
+          </div>
+        </section>
+
+        {/* FOOTER */}
+        <footer style={{borderTop:"1px solid rgba(255,255,255,0.05)",padding:"24px",textAlign:"center",fontSize:12,color:"#55556a"}}>
+          MediaKit.gen v4 — Fait avec ❤️, Claude AI & Canva
+        </footer>
+
+        <style>{`
+          @keyframes landFadeUp{to{opacity:1;transform:translateY(0)}}
+          @keyframes lpulse{0%,100%{opacity:1}50%{opacity:.3}}
+          @keyframes lfloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+          html{scroll-behavior:smooth}
+        `}</style>
+      </div>
+    );
+  };
+
+  // ══ LAYOUT ══
+  if(view==="landing")return <Landing/>;
+  return(
+    <div style={{minHeight:"100vh",background:T.bg,color:T.t,fontFamily:F.b,position:"relative",overflow:"hidden"}}>
+      {ld&&<div style={{position:"fixed",inset:0,zIndex:9999,background:`${T.bg}ee`,display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",gap:16,backdropFilter:"blur(10px)"}}>
+        <div style={{width:44,height:44,borderRadius:"50%",border:`3px solid ${T.bd}`,borderTopColor:ac,animation:"spin .8s linear infinite"}}/>
+        <div style={{fontFamily:F.d,fontWeight:600,fontSize:14}}>{lm}</div>
+      </div>}
+      <div style={{position:"fixed",top:-200,right:-200,width:600,height:600,background:`radial-gradient(circle,${T.gw} 0%,transparent 70%)`,filter:"blur(100px)",opacity:.15,pointerEvents:"none"}}/>
+
+      <aside style={{position:"fixed",left:0,top:0,bottom:0,width:240,background:T.bs,borderRight:`1px solid ${T.bd}`,display:"flex",flexDirection:"column",zIndex:100}}>
+        <div style={{padding:"18px 18px 12px",borderBottom:`1px solid ${T.bd}`}}>
+          <div style={{fontFamily:F.d,fontWeight:800,fontSize:16,background:T.g,WebkitBackgroundClip:"text",WebkitTextFillColor:"transparent"}}>MediaKit.gen</div>
+          <div style={{fontSize:9,color:T.tm,marginTop:2,fontFamily:F.m}}>Générateur IA v4 + Canva</div>
+        </div>
+        <div style={{flex:1,padding:"12px 8px"}}>
+          {STEPS.map((s,i)=>(
+            <div key={s.id} onClick={()=>{if(i<=step||(i===step+1&&cn()))setStep(i)}}
+              style={{display:"flex",alignItems:"center",gap:8,padding:"9px 12px",borderRadius:9,marginBottom:2,cursor:i<=step?"pointer":"default",background:step===i?`${ac}12`:"transparent",opacity:i>step+1?.2:1}}>
+              <div style={{width:28,height:28,borderRadius:7,display:"flex",alignItems:"center",justifyContent:"center",fontSize:13,background:i<step?T.g:step===i?`${ac}18`:`${T.tm}12`,color:i<=step?"#fff":T.tm}}>{i<step?"✓":s.i}</div>
+              <div><div style={{fontSize:11,fontWeight:step===i?700:500,color:step===i?T.t:T.ts,fontFamily:F.d}}>{s.l}</div><div style={{fontSize:8,color:T.tm}}>Étape {i+1}</div></div>
+            </div>
+          ))}
+        </div>
+        <div style={{padding:"12px 16px",borderTop:`1px solid ${T.bd}`}}>
+          <div style={{fontSize:9,color:T.tm,marginBottom:4}}>Thème</div>
+          <div style={{display:"flex",gap:4,alignItems:"center"}}><span style={{fontSize:13}}>{T.e}</span><span style={{fontSize:11,fontWeight:600}}>{T.n}</span><div style={{marginLeft:"auto",display:"flex",gap:2}}><div style={{width:9,height:9,borderRadius:2,background:T.a}}/><div style={{width:9,height:9,borderRadius:2,background:T.a2}}/></div></div>
+        </div>
+      </aside>
+
+      <div style={{marginLeft:240,minHeight:"100vh",display:"flex",flexDirection:"column"}}>
+        <div style={{height:52,borderBottom:`1px solid ${T.bd}`,display:"flex",alignItems:"center",justifyContent:"space-between",padding:"0 24px",background:`${T.bg}ee`,backdropFilter:"blur(20px)",position:"sticky",top:0,zIndex:50}}>
+          <div style={{display:"flex",alignItems:"center",gap:8}}><span style={{fontSize:12,fontWeight:600,fontFamily:F.d}}>{STEPS[step]?.l}</span><span style={{fontSize:9,color:T.tm}}>{step+1}/{STEPS.length}</span></div>
+          <div style={{display:"flex",gap:6}}>
+            {step>0&&<button onClick={()=>setStep(step-1)} style={{...S.b2,padding:"6px 14px",fontSize:11}}>← Retour</button>}
+            {step<4&&<button onClick={()=>{if(cn())setStep(step+1)}} disabled={!cn()} style={{...S.b1,padding:"6px 16px",fontSize:11,opacity:cn()?1:.35}}>Suivant →</button>}
+            {step===4&&<button onClick={doExport} style={{...S.b1,padding:"6px 16px",fontSize:11}}>⬇ Exporter</button>}
+          </div>
+        </div>
+        <div style={{height:3,background:T.bs}}><div style={{height:"100%",width:`${((step+1)/5)*100}%`,background:T.g,transition:"width .5s"}}/></div>
+        <div style={{flex:1,display:"flex",justifyContent:"center",padding:"28px 20px",overflowY:"auto"}}>
+          <div style={{maxWidth:700,width:"100%"}}>{cvMode?RQ():RS[step]?.()}</div>
+        </div>
+      </div>
+      <style>{`@keyframes spin{to{transform:rotate(360deg)}}select{background-image:none}`}</style>
+    </div>
+  );
+}
+
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(App));
+</script>
+</body>
+</html>
